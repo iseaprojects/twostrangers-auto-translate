@@ -13,6 +13,13 @@ import {
   isConfigured,
   providerChain,
   LANGUAGE_NAMES,
+  llmSettings,
+  llmChatUrl,
+  llmModelsRequest,
+  listLlmModels,
+  parseModelList,
+  toBase,
+  isLocalEndpoint,
 } from '../extension/src/providers.js';
 
 const results = [];
@@ -169,21 +176,205 @@ const text = 'hey there';
     );
   });
 
-  await checkAsync('llm sends a translation prompt and strips quotes', async () => {
+  await checkAsync('llm talks OpenAI chat completions with the preset base', async () => {
     const config = {
       ...normaliseProviders(null),
-      llmUrl: 'http://localhost:11434/v1/chat/completions',
-      llmModel: 'llama3.1',
+      llmApi: 'openai',
+      llmKey: 'sk-test',
+      llmModel: 'a-model',
     };
     const { calls, fetchJson } = recorder({ choices: [{ message: { content: '"hola"' } }] });
     const out = await PROVIDERS.llm.run({ ...base, config, text, fetchJson });
     assert.equal(out.text, 'hola');
+    assert.equal(calls[0].url, 'https://api.openai.com/v1/chat/completions');
+    assert.equal(calls[0].options.headers.Authorization, 'Bearer sk-test');
     const body = JSON.parse(calls[0].options.body);
-    assert.equal(body.model, 'llama3.1');
+    assert.equal(body.model, 'a-model');
+    assert.equal(body.temperature, undefined);
     assert.equal(body.messages[0].role, 'system');
     assert.match(body.messages[0].content, new RegExp(LANGUAGE_NAMES.es));
     assert.equal(body.messages[1].content, text);
+  });
+
+  await checkAsync('llm speaks Anthropic Messages with its own auth and body', async () => {
+    const config = {
+      ...normaliseProviders(null),
+      llmApi: 'anthropic',
+      llmKey: 'sk-ant',
+      llmModel: 'claude-x',
+    };
+    const { calls, fetchJson } = recorder({ content: [{ type: 'text', text: 'hola' }] });
+    const out = await PROVIDERS.llm.run({ ...base, config, text, fetchJson });
+    assert.equal(out.text, 'hola');
+    assert.equal(calls[0].url, 'https://api.anthropic.com/v1/messages');
+    assert.equal(calls[0].options.headers['x-api-key'], 'sk-ant');
+    assert.equal(calls[0].options.headers['anthropic-version'], '2023-06-01');
     assert.equal(calls[0].options.headers.Authorization, undefined);
+    const body = JSON.parse(calls[0].options.body);
+    assert.equal(body.model, 'claude-x');
+    assert.ok(body.max_tokens > 0);
+    assert.match(body.system, new RegExp(LANGUAGE_NAMES.es));
+    assert.equal(body.messages[0].content, text);
+  });
+
+  await checkAsync('llm speaks Gemini generateContent and skips thoughts', async () => {
+    const config = {
+      ...normaliseProviders(null),
+      llmApi: 'gemini',
+      llmKey: 'g-key',
+      llmModel: 'gemini-4-x',
+    };
+    const payload = {
+      candidates: [{ content: { parts: [{ text: 'hola' }, { thought: true, text: 'nope' }] } }],
+    };
+    const { calls, fetchJson } = recorder(payload);
+    const out = await PROVIDERS.llm.run({ ...base, config, text, fetchJson });
+    assert.equal(out.text, 'hola');
+    assert.equal(
+      calls[0].url,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-x:generateContent'
+    );
+    assert.equal(calls[0].options.headers['x-goog-api-key'], 'g-key');
+    const body = JSON.parse(calls[0].options.body);
+    assert.match(body.systemInstruction.parts[0].text, new RegExp(LANGUAGE_NAMES.es));
+    assert.equal(body.contents[0].parts[0].text, text);
+  });
+
+  await checkAsync('llm-local runs a keyless runtime and ignores cloud fields', async () => {
+    const config = {
+      ...normaliseProviders(null),
+      localApi: 'ollama',
+      localModel: 'llama3.1',
+      llmApi: 'openai',
+      llmModel: 'cloud-model',
+    };
+    const { calls, fetchJson } = recorder({ choices: [{ message: { content: 'hola' } }] });
+    const out = await PROVIDERS['llm-local'].run({ ...base, config, text, fetchJson });
+    assert.equal(out.text, 'hola');
+    assert.equal(calls[0].url, 'http://localhost:11434/v1/chat/completions');
+    assert.equal(calls[0].options.headers.Authorization, undefined);
+    assert.equal(JSON.parse(calls[0].options.body).model, 'llama3.1');
+  });
+
+  await checkAsync('llm refuses to call a keyed API without a key', async () => {
+    const config = { ...normaliseProviders(null), llmApi: 'groq', llmModel: 'm' };
+    const { fetchJson } = recorder({});
+    await assert.rejects(
+      () => PROVIDERS.llm.run({ ...base, config, text, fetchJson }),
+      (error) => error.code === 'no_key'
+    );
+  });
+
+  await checkAsync('OpenCode Zen preset splits chat and catalogue roots', async () => {
+    const config = {
+      ...normaliseProviders(null),
+      llmApi: 'opencode',
+      llmKey: 'oc_sk_test',
+      llmModel: 'kimi-k3',
+    };
+    const settings = llmSettings(config, 'cloud');
+    assert.equal(llmChatUrl(settings), 'https://opencode.ai/inference/openai/v1/chat/completions');
+    const request = llmModelsRequest(config, 'cloud');
+    assert.equal(request.url, 'https://opencode.ai/inference/v1/models');
+    assert.equal(request.headers.Authorization, 'Bearer oc_sk_test');
+  });
+
+  await checkAsync('llm model requests follow the selected protocol', async () => {
+    const anthropic = llmModelsRequest(
+      { ...normaliseProviders(null), llmApi: 'anthropic', llmKey: 'k' },
+      'cloud'
+    );
+    assert.equal(anthropic.url, 'https://api.anthropic.com/v1/models');
+    assert.equal(anthropic.headers['x-api-key'], 'k');
+
+    const gemini = llmModelsRequest(
+      { ...normaliseProviders(null), llmApi: 'gemini', llmKey: 'k' },
+      'cloud'
+    );
+    assert.equal(gemini.url, 'https://generativelanguage.googleapis.com/v1beta/models');
+    assert.equal(gemini.headers['x-goog-api-key'], 'k');
+
+    const local = llmModelsRequest(
+      { ...normaliseProviders(null), localApi: 'lmstudio', localModel: 'm' },
+      'local'
+    );
+    assert.equal(local.url, 'http://localhost:1234/v1/models');
+  });
+
+  await checkAsync('a pasted full endpoint is normalised to a base URL', async () => {
+    const config = {
+      ...normaliseProviders(null),
+      llmApi: 'custom',
+      llmUrl: 'https://gateway.example.com/v1/chat/completions',
+      llmModel: 'm',
+    };
+    const { calls, fetchJson } = recorder({ choices: [{ message: { content: 'hola' } }] });
+    await PROVIDERS.llm.run({ ...base, config, text, fetchJson });
+    assert.equal(calls[0].url, 'https://gateway.example.com/v1/chat/completions');
+    assert.equal(toBase('https://gateway.example.com/v1/chat/completions'), 'https://gateway.example.com/v1');
+    assert.equal(isLocalEndpoint('http://127.0.0.1:11434/v1'), true);
+    assert.equal(isLocalEndpoint('https://api.openai.com/v1'), false);
+  });
+
+  await checkAsync('listLlmModels reads every catalogue shape and filters embeddings', async () => {
+    const config = { ...normaliseProviders(null), llmApi: 'openai', llmKey: 'k' };
+    const openai = recorder({
+      data: [{ id: 'b-model' }, { id: 'a-model', name: 'A model' }, { id: 'a-model' }],
+    });
+    const models = await listLlmModels({ config, kind: 'cloud', fetchJson: openai.fetchJson });
+    assert.deepEqual(models.map((model) => model.id), ['a-model', 'b-model']);
+    assert.equal(models[0].label, 'A model');
+
+    assert.deepEqual(
+      parseModelList({ models: [{ name: 'models/gemini-4-x', displayName: 'Gemini 4 X' }] }),
+      [{ id: 'gemini-4-x', label: 'Gemini 4 X' }]
+    );
+    assert.deepEqual(
+      parseModelList({ data: [{ id: 'text-embedding-3', type: 'embedding' }, { id: 'chat', type: 'chat' }] }),
+      [{ id: 'chat', label: 'chat' }]
+    );
+    assert.deepEqual(
+      parseModelList({
+        models: [
+          { name: 'models/embed-x', supportedGenerationMethods: ['embedContent'] },
+          { name: 'models/gem-chat', supportedGenerationMethods: ['generateContent'] },
+        ],
+      }),
+      [{ id: 'gem-chat', label: 'gem-chat' }]
+    );
+    assert.deepEqual(
+      parseModelList({ data: [{ id: 'gpt-4o-mini-tts' }, { id: 'o-chat' }] }).map((model) => model.id),
+      ['o-chat']
+    );
+
+    const missingKey = { ...config, llmKey: '' };
+    await assert.rejects(
+      () => listLlmModels({ config: missingKey, kind: 'cloud', fetchJson: openai.fetchJson }),
+      (error) => error.code === 'no_key'
+    );
+  });
+
+  check('legacy single-LLM settings migrate into the right group', () => {
+    const local = normaliseProviders({
+      llmUrl: 'http://localhost:11434/v1/chat/completions',
+      llmModel: 'llama3.1',
+    });
+    assert.equal(local.localApi, 'custom');
+    assert.equal(local.localUrl, 'http://localhost:11434/v1');
+    assert.equal(local.localModel, 'llama3.1');
+    assert.equal(local.llmModel, '');
+
+    const remote = normaliseProviders({
+      llmUrl: 'https://gateway.example.com/v1/chat/completions',
+      llmModel: 'm',
+      llmKey: 'k',
+    });
+    assert.equal(remote.llmApi, 'custom');
+    assert.equal(remote.llmUrl, 'https://gateway.example.com/v1');
+    assert.equal(remote.llmModel, 'm');
+
+    assert.equal(normaliseProviders({ llmApi: 'groq' }).llmApi, 'groq');
+    assert.equal(normaliseProviders({ llmApi: 'bogus' }).llmApi, 'openai');
   });
 
   check('normaliseProviders fills defaults and keeps a custom order', () => {
@@ -207,8 +398,12 @@ const text = 'hey there';
     assert.equal(isConfigured('deepl', { ...config, deeplKey: 'x' }), true);
     assert.equal(isConfigured('libretranslate', config), false);
     assert.equal(isConfigured('libretranslate', { ...config, libreUrl: 'https://x' }), true);
-    assert.equal(isConfigured('llm', { ...config, llmUrl: 'https://x' }), false);
-    assert.equal(isConfigured('llm', { ...config, llmUrl: 'https://x', llmModel: 'm' }), true);
+    assert.equal(isConfigured('llm', config), false);
+    assert.equal(isConfigured('llm', { ...config, llmKey: 'k' }), false);
+    assert.equal(isConfigured('llm', { ...config, llmKey: 'k', llmModel: 'm' }), true);
+    assert.equal(isConfigured('llm', { ...config, llmApi: 'custom', llmModel: 'm' }), false);
+    assert.equal(isConfigured('llm-local', config), false);
+    assert.equal(isConfigured('llm-local', { ...config, localModel: 'm' }), true);
   });
 
   check('providerChain respects order, toggles and configuration', () => {

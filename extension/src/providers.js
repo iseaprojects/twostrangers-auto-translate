@@ -5,8 +5,8 @@
  * { text, source }. The service worker tries them in the user's order.
  *
  *   Public (no key) : Google (two mirrors), MyMemory, Mozhi
- *   Keyed           : DeepL
- *   Self-hosted     : LibreTranslate, Lingva, any OpenAI-compatible LLM
+ *   Keyed           : DeepL, cloud LLM APIs (OpenAI, Anthropic, Gemini…)
+ *   Self-hosted     : LibreTranslate, Lingva, local LLM runtimes
  *
  * Adapters receive `fetchJson`, which the service worker implements with a
  * timeout and structured error. Tests inject their own stub.
@@ -73,6 +73,391 @@ function fail(code, message) {
   const error = new Error(message);
   error.code = code;
   return error;
+}
+
+/* ----------------------------------------------------------------- LLMs -- */
+
+/*
+ * LLM support is table-driven. A preset declares only where the API lives and
+ * which wire protocol it speaks; the models are never listed in code, because
+ * every provider ships new ids every few weeks. The options page asks each API
+ * for its own catalogue (`listLlmModels`) and the model field stays free text,
+ * so an unknown or brand-new id can always be typed by hand.
+ *
+ * Adding a provider is one entry in LLM_APIS or LLM_LOCAL.
+ */
+
+export const LLM_PROTOCOLS = {
+  openai: {
+    chatPath: '/chat/completions',
+    modelsPath: '/models',
+  },
+  anthropic: {
+    chatPath: '/messages',
+    modelsPath: '/models',
+    version: '2023-06-01',
+  },
+  gemini: {
+    chatPath: '/models/{model}:generateContent',
+    modelsPath: '/models',
+  },
+};
+
+export const LLM_APIS = [
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    api: 'openai',
+    base: 'https://api.openai.com/v1',
+    needsKey: true,
+    docs: 'https://platform.openai.com/docs/models',
+  },
+  {
+    id: 'anthropic',
+    name: 'Anthropic',
+    api: 'anthropic',
+    base: 'https://api.anthropic.com/v1',
+    needsKey: true,
+    docs: 'https://docs.claude.com/en/docs/about-claude/models/overview',
+  },
+  {
+    id: 'gemini',
+    name: 'Google Gemini',
+    api: 'gemini',
+    base: 'https://generativelanguage.googleapis.com/v1beta',
+    needsKey: true,
+    docs: 'https://ai.google.dev/gemini-api/docs/models',
+  },
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    api: 'openai',
+    base: 'https://api.deepseek.com',
+    needsKey: true,
+    docs: 'https://api-docs.deepseek.com/quick_start/pricing',
+  },
+  {
+    id: 'mistral',
+    name: 'Mistral',
+    api: 'openai',
+    base: 'https://api.mistral.ai/v1',
+    needsKey: true,
+    docs: 'https://docs.mistral.ai/getting-started/models/models_overview/',
+  },
+  {
+    id: 'groq',
+    name: 'Groq',
+    api: 'openai',
+    base: 'https://api.groq.com/openai/v1',
+    needsKey: true,
+    docs: 'https://console.groq.com/docs/models',
+  },
+  {
+    id: 'xai',
+    name: 'xAI',
+    api: 'openai',
+    base: 'https://api.x.ai/v1',
+    needsKey: true,
+    docs: 'https://docs.x.ai/docs/models',
+  },
+  {
+    id: 'together',
+    name: 'Together AI',
+    api: 'openai',
+    base: 'https://api.together.xyz/v1',
+    needsKey: true,
+    docs: 'https://docs.together.ai/docs/serverless-models',
+  },
+  {
+    id: 'openrouter',
+    name: 'OpenRouter',
+    api: 'openai',
+    base: 'https://openrouter.ai/api/v1',
+    needsKey: true,
+    docs: 'https://openrouter.ai/models',
+  },
+  {
+    id: 'cerebras',
+    name: 'Cerebras',
+    api: 'openai',
+    base: 'https://api.cerebras.ai/v1',
+    needsKey: true,
+    docs: 'https://inference-docs.cerebras.ai/models/overview',
+  },
+  {
+    id: 'opencode',
+    name: 'OpenCode Zen',
+    api: 'openai',
+    base: 'https://opencode.ai/inference/openai/v1',
+    modelsUrl: 'https://opencode.ai/inference/v1/models',
+    needsKey: true,
+    docs: 'https://opencode.ai/docs/console/models/',
+  },
+  {
+    id: 'custom',
+    name: 'Custom endpoint',
+    api: 'openai',
+    base: '',
+    needsKey: false,
+  },
+];
+
+export const LLM_LOCAL = [
+  {
+    id: 'ollama',
+    name: 'Ollama',
+    api: 'openai',
+    base: 'http://localhost:11434/v1',
+    needsKey: false,
+  },
+  {
+    id: 'lmstudio',
+    name: 'LM Studio',
+    api: 'openai',
+    base: 'http://localhost:1234/v1',
+    needsKey: false,
+  },
+  {
+    id: 'llamacpp',
+    name: 'llama.cpp',
+    api: 'openai',
+    base: 'http://localhost:9931/v1',
+    needsKey: false,
+  },
+  {
+    id: 'vllm',
+    name: 'vLLM',
+    api: 'openai',
+    base: 'http://localhost:8000/v1',
+    needsKey: false,
+  },
+  {
+    id: 'localai',
+    name: 'LocalAI',
+    api: 'openai',
+    base: 'http://localhost:8080/v1',
+    needsKey: false,
+  },
+  {
+    id: 'jan',
+    name: 'Jan',
+    api: 'openai',
+    base: 'http://localhost:1337/v1',
+    needsKey: false,
+  },
+  {
+    id: 'custom',
+    name: 'Custom endpoint',
+    api: 'openai',
+    base: '',
+    needsKey: false,
+  },
+];
+
+const trim = (value) => (typeof value === 'string' ? value.trim() : '');
+
+/** Normalises a base URL (or a pasted full endpoint) to an API root. */
+export function toBase(value) {
+  return trim(value)
+    .replace(/\/+$/, '')
+    .replace(/\/(chat\/completions|completions|messages|models)$/i, '')
+    .replace(/:generateContent$/i, '');
+}
+
+export function isLocalEndpoint(value) {
+  try {
+    const host = new URL(trim(value)).hostname.toLowerCase();
+    return (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host === '0.0.0.0' ||
+      host.endsWith('.local') ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function llmPresets(kind = 'cloud') {
+  return kind === 'local' ? LLM_LOCAL : LLM_APIS;
+}
+
+export function llmPreset(kind, id) {
+  const list = llmPresets(kind);
+  return list.find((preset) => preset.id === id) || list[0];
+}
+
+/**
+ * Resolves the stored fields into a usable endpoint. Empty overrides fall back
+ * to the preset, so switching preset is lossless and the defaults can be fixed
+ * in one place.
+ */
+export function llmSettings(config, kind = 'cloud') {
+  const local = kind === 'local';
+  const prefix = local ? 'local' : 'llm';
+  const preset = llmPreset(kind, trim(config[`${prefix}Api`]));
+  const base = toBase(trim(config[`${prefix}Url`]) || preset.base);
+  const protocol = trim(config[`${prefix}Protocol`]) || preset.api;
+  const model = trim(config[`${prefix}Model`]).replace(/^models\//, '');
+  const key = trim(config[`${prefix}Key`]);
+  return { preset, base, protocol, model, key, kind: local ? 'local' : 'cloud' };
+}
+
+function llmHeaders(settings, json = false) {
+  const headers = {};
+  if (json) headers['Content-Type'] = 'application/json';
+  if (settings.key) {
+    if (settings.protocol === 'anthropic') headers['x-api-key'] = settings.key;
+    else if (settings.protocol === 'gemini') headers['x-goog-api-key'] = settings.key;
+    else headers.Authorization = `Bearer ${settings.key}`;
+  }
+  if (settings.protocol === 'anthropic') {
+    headers['anthropic-version'] = LLM_PROTOCOLS.anthropic.version;
+  }
+  return headers;
+}
+
+export function llmChatUrl(settings) {
+  const protocol = LLM_PROTOCOLS[settings.protocol] || LLM_PROTOCOLS.openai;
+  return settings.base + protocol.chatPath.replace('{model}', encodeURIComponent(settings.model));
+}
+
+/** Request needed to read the API's own model catalogue. */
+export function llmModelsRequest(config, kind = 'cloud') {
+  const settings = llmSettings(config, kind);
+  if (!settings.base) throw fail('no_url', 'no URL configured');
+  if (settings.preset.needsKey && !settings.key) throw fail('no_key', 'no API key configured');
+  const protocol = LLM_PROTOCOLS[settings.protocol] || LLM_PROTOCOLS.openai;
+  return {
+    url: settings.preset.modelsUrl || settings.base + protocol.modelsPath,
+    headers: llmHeaders(settings),
+  };
+}
+
+/** Parses the common model-list shapes (OpenAI, Anthropic, Gemini, arrays). */
+export function parseModelList(data) {
+  const rows = [];
+  // Chat is the only thing this extension can call; keep the suggestions clean
+  // when an API mixes in embeddings, speech or image models.
+  const notChat = /embedding|embed-|whisper|(^|[-_/])tts|dall-e|moderation|rerank|realtime/i;
+  const push = (id, label) => {
+    const value = trim(id).replace(/^models\//, '');
+    if (!value || notChat.test(value)) return;
+    const name = trim(label).replace(/^models\//, '');
+    rows.push({ id: value, label: name || value });
+  };
+  const fromItem = (item) => {
+    if (typeof item === 'string') return push(item, item);
+    if (!item || typeof item !== 'object') return;
+    const type = trim(item.type || item.object).toLowerCase();
+    if (['embedding', 'embeddings', 'image', 'audio', 'moderation', 'rerank'].includes(type)) return;
+    if (
+      Array.isArray(item.supportedGenerationMethods) &&
+      !item.supportedGenerationMethods.includes('generateContent')
+    ) {
+      return;
+    }
+    push(item.id || item.name, item.display_name || item.displayName || item.name || item.id);
+  };
+
+  if (Array.isArray(data)) data.forEach(fromItem);
+  else if (data && Array.isArray(data.data)) data.data.forEach(fromItem);
+  else if (data && Array.isArray(data.models)) data.models.forEach(fromItem);
+
+  const seen = new Set();
+  const models = [];
+  for (const row of rows.sort((a, b) => a.id.localeCompare(b.id))) {
+    if (seen.has(row.id)) continue;
+    seen.add(row.id);
+    models.push(row);
+  }
+  return models;
+}
+
+export async function listLlmModels({ config, kind = 'cloud', fetchJson }) {
+  const request = llmModelsRequest(config, kind);
+  const data = await fetchJson(request.url, { headers: request.headers });
+  const models = parseModelList(data);
+  if (!models.length) throw fail('no_models', 'no models returned');
+  return models;
+}
+
+function llmConfigured(config, kind) {
+  const settings = llmSettings(config, kind);
+  return !!settings.base && !!settings.model && (!settings.preset.needsKey || !!settings.key);
+}
+
+function llmText(data, protocol) {
+  if (protocol === 'anthropic') {
+    const blocks = data && Array.isArray(data.content) ? data.content : [];
+    return blocks.map((block) => (block && typeof block.text === 'string' ? block.text : '')).join('');
+  }
+  if (protocol === 'gemini') {
+    const candidates = data && Array.isArray(data.candidates) ? data.candidates : [];
+    const content = candidates[0] && candidates[0].content;
+    const parts = content && Array.isArray(content.parts) ? content.parts : [];
+    return parts
+      .filter((part) => part && part.thought !== true)
+      .map((part) => (typeof part.text === 'string' ? part.text : ''))
+      .join('');
+  }
+  const choice = data && Array.isArray(data.choices) ? data.choices[0] : null;
+  const content = choice && (choice.message ? choice.message.content : choice.text);
+  if (Array.isArray(content)) {
+    return content.map((part) => (part && typeof part.text === 'string' ? part.text : '')).join('');
+  }
+  return typeof content === 'string' ? content : '';
+}
+
+async function runLlm({ text, target, config, fetchJson, kind }) {
+  const settings = llmSettings(config, kind);
+  if (!settings.base) throw fail('no_url', 'no URL configured');
+  if (!settings.model) throw fail('no_config', 'no model configured');
+  if (settings.preset.needsKey && !settings.key) throw fail('no_key', 'no API key configured');
+
+  const language = LANGUAGE_NAMES[target] || LANGUAGE_NAMES[normaliseLang(target)] || target;
+  const system =
+    'You are a translation engine for a live chat. Translate the user message into ' +
+    `${language}. Reply with the translation only: no quotes, no notes, no explanations. ` +
+    'Keep emojis, slang and tone. If the text is already in that language, repeat it unchanged.';
+
+  let body;
+  if (settings.protocol === 'anthropic') {
+    body = {
+      model: settings.model,
+      max_tokens: 2048,
+      system,
+      messages: [{ role: 'user', content: text }],
+    };
+  } else if (settings.protocol === 'gemini') {
+    body = {
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts: [{ text }] }],
+    };
+  } else {
+    body = {
+      model: settings.model,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: text },
+      ],
+    };
+  }
+
+  const data = await fetchJson(llmChatUrl(settings), {
+    method: 'POST',
+    headers: llmHeaders(settings, true),
+    body: JSON.stringify(body),
+  });
+
+  let translated = llmText(data, settings.protocol);
+  if (typeof translated !== 'string' || !translated.trim()) throw fail('empty', 'empty response');
+  translated = translated.trim().replace(/^["'“”](.*)["'“”]$/s, '$1').trim();
+  return { text: translated, source: 'auto' };
 }
 
 /* ------------------------------------------------------------- providers -- */
@@ -247,45 +632,21 @@ export const PROVIDERS = {
   },
 
   llm: {
-    name: 'LLM (OpenAI-compatible)',
+    name: 'LLM API',
+    kind: 'key',
+    description: 'Cloud APIs: OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenCode Zen and more.',
+    configKeys: ['llmApi', 'llmProtocol', 'llmUrl', 'llmModel', 'llmKey'],
+    isConfigured: (config) => llmConfigured(config, 'cloud'),
+    run: (args) => runLlm({ ...args, kind: 'cloud' }),
+  },
+
+  'llm-local': {
+    name: 'LLM (local)',
     kind: 'selfhosted',
-    description: 'Any chat completions endpoint: Ollama, LM Studio, OpenRouter, OpenAI…',
-    configKeys: ['llmUrl', 'llmModel', 'llmKey'],
-    isConfigured: (config) => !!(config.llmUrl || '').trim() && !!(config.llmModel || '').trim(),
-    async run({ text, target, fetchJson, config }) {
-      const url = (config.llmUrl || '').trim();
-      const model = (config.llmModel || '').trim();
-      if (!url || !model) throw fail('no_config', 'no URL or model configured');
-
-      const language = LANGUAGE_NAMES[target] || target;
-      const headers = { 'Content-Type': 'application/json' };
-      if ((config.llmKey || '').trim()) headers.Authorization = `Bearer ${config.llmKey.trim()}`;
-
-      const data = await fetchJson(url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          model,
-          temperature: 0,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'You are a translation engine for a live chat. Translate the user message into ' +
-                `${language}. Reply with the translation only: no quotes, no notes, no explanations. ` +
-                'Keep emojis, slang and tone. If the text is already in that language, repeat it unchanged.',
-            },
-            { role: 'user', content: text },
-          ],
-        }),
-      });
-
-      const choice = data && Array.isArray(data.choices) ? data.choices[0] : null;
-      let translated = choice && choice.message && choice.message.content;
-      if (typeof translated !== 'string' || !translated.trim()) throw fail('empty', 'empty response');
-      translated = translated.trim().replace(/^["'“”](.*)["'“”]$/s, '$1').trim();
-      return { text: translated, source: 'auto' };
-    },
+    description: 'Local runtimes: Ollama, LM Studio, llama.cpp, vLLM, LocalAI, Jan.',
+    configKeys: ['localApi', 'localProtocol', 'localUrl', 'localModel', 'localKey'],
+    isConfigured: (config) => llmConfigured(config, 'local'),
+    run: (args) => runLlm({ ...args, kind: 'local' }),
   },
 };
 
@@ -298,6 +659,7 @@ export const DEFAULT_ORDER = [
   'libretranslate',
   'lingva',
   'llm',
+  'llm-local',
 ];
 
 export const DEFAULT_PROVIDERS = {
@@ -308,9 +670,16 @@ export const DEFAULT_PROVIDERS = {
   libreUrl: '',
   libreKey: '',
   lingvaUrl: '',
+  llmApi: 'openai',
+  llmProtocol: '',
   llmUrl: '',
   llmModel: '',
   llmKey: '',
+  localApi: 'ollama',
+  localProtocol: '',
+  localUrl: '',
+  localModel: '',
+  localKey: '',
 };
 
 export function normaliseProviders(stored) {
@@ -336,6 +705,31 @@ export function normaliseProviders(stored) {
     enabled[id] = value.enabled && typeof value.enabled[id] === 'boolean' ? value.enabled[id] : true;
   }
   merged.enabled = enabled;
+
+  // Unknown preset ids fall back to the first entry instead of breaking.
+  if (!LLM_APIS.some((preset) => preset.id === merged.llmApi)) merged.llmApi = 'openai';
+  if (!LLM_LOCAL.some((preset) => preset.id === merged.localApi)) merged.localApi = 'ollama';
+
+  // Migrate the single OpenAI-compatible LLM of 1.2 and earlier. Local hosts
+  // move to the local runtime group; remote ones become a custom cloud API.
+  if (!value.llmApi && !value.localApi) {
+    const legacyUrl = toBase(value.llmUrl);
+    if (legacyUrl) {
+      if (isLocalEndpoint(legacyUrl)) {
+        merged.localApi = 'custom';
+        merged.localUrl = legacyUrl;
+        merged.localModel = trim(value.llmModel);
+        merged.localKey = trim(value.llmKey);
+        merged.llmUrl = '';
+        merged.llmModel = '';
+        merged.llmKey = '';
+      } else {
+        merged.llmApi = 'custom';
+        merged.llmUrl = legacyUrl;
+      }
+    }
+  }
+
   return merged;
 }
 

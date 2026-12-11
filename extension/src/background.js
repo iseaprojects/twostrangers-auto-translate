@@ -14,6 +14,7 @@ import {
   normaliseProviders,
   providerChain,
   isConfigured,
+  listLlmModels,
 } from './providers.js';
 
 const t = (key, substitutions) =>
@@ -73,6 +74,8 @@ const ERROR_KEYS = {
   quota: 'errQuota',
   no_url: 'errNoUrl',
   no_config: 'errNoConfig',
+  no_key: 'errNoKey',
+  no_models: 'errNoModels',
   timeout: 'errTimeout',
   network: 'errNetwork',
   not_json: 'errNotJson',
@@ -261,6 +264,19 @@ async function diagnose({ text = 'The quick brown fox jumps over the lazy dog.',
   return { ok: true, results };
 }
 
+/* ---------------------------------------------------------------- models -- */
+
+async function listModels({ provider }) {
+  const kind = provider === 'llm-local' ? 'local' : 'cloud';
+  const config = await getConfig();
+  try {
+    const models = await listLlmModels({ config, kind, fetchJson });
+    return { ok: true, models };
+  } catch (error) {
+    return { ok: false, error: errorText(error), code: error && error.code };
+  }
+}
+
 /* -------------------------------------------------------------- commands -- */
 
 // Keyboard shortcuts (chrome://extensions/shortcuts) all funnel through here so
@@ -306,6 +322,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     diagnose(message)
       .then(sendResponse)
       .catch((error) => sendResponse({ ok: false, error: String(error) }))
+    return true;
+  }
+
+  if (message.type === 'models') {
+    listModels(message)
+      .then(sendResponse)
+      .catch((error) => sendResponse({ ok: false, error: String(error) }));
     return true;
   }
 

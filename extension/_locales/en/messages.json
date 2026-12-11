@@ -248,6 +248,12 @@
   "errNoConfig": {
     "message": "no URL or model configured"
   },
+  "errNoKey": {
+    "message": "no API key configured"
+  },
+  "errNoModels": {
+    "message": "the API returned no models"
+  },
   "diagDisabled": {
     "message": "disabled"
   },
@@ -304,7 +310,7 @@
     "message": "Keys are stored in Chrome's synced storage."
   },
   "optionsFooterVersion": {
-    "message": "TwoStrangers Auto-Translate 1.2"
+    "message": "TwoStrangers Auto-Translate 1.3"
   },
   "optionsChain": {
     "message": "Active order: $1"
@@ -345,6 +351,21 @@
   "optionsAllow": {
     "message": "Allow"
   },
+  "modelsRefresh": {
+    "message": "Refresh"
+  },
+  "modelsLoading": {
+    "message": "Reading the model list…"
+  },
+  "modelsLoaded": {
+    "message": "$1 models"
+  },
+  "modelsFailed": {
+    "message": "Could not read the model list."
+  },
+  "modelsDocs": {
+    "message": "Model list"
+  },
   "tagPublic": {
     "message": "Public"
   },
@@ -368,6 +389,30 @@
   },
   "fieldModel": {
     "message": "Model"
+  },
+  "fieldModelPlaceholder": {
+    "message": "model id"
+  },
+  "fieldApi": {
+    "message": "API"
+  },
+  "fieldRuntime": {
+    "message": "Runtime"
+  },
+  "fieldProtocol": {
+    "message": "API type"
+  },
+  "fieldBaseUrl": {
+    "message": "Base URL"
+  },
+  "protocolOpenai": {
+    "message": "OpenAI-compatible"
+  },
+  "protocolAnthropic": {
+    "message": "Anthropic Messages"
+  },
+  "protocolGemini": {
+    "message": "Google Gemini"
   },
   "fieldOptional": {
     "message": "optional"
@@ -398,7 +443,10 @@
     "message": "Free Google front end. Needs your own instance: public ones are down."
   },
   "provider_llm_desc": {
-    "message": "Any chat completions endpoint: Ollama, LM Studio, OpenRouter, OpenAI…"
+    "message": "Cloud APIs: OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenCode Zen and more."
+  },
+  "provider_llmlocal_desc": {
+    "message": "Local runtimes: Ollama, LM Studio, llama.cpp, vLLM, LocalAI, Jan."
   },
 
   "groupDeeplNote": {
@@ -414,10 +462,16 @@
     "message": "Requires your own instance: public ones are down or behind Cloudflare."
   },
   "groupLlmNote": {
-    "message": "Ollama, LM Studio, OpenRouter, OpenAI… any chat completions endpoint."
+    "message": "Pick an API, then load its model list. The model field also accepts any id you type."
   },
   "groupLlmTitle": {
-    "message": "OpenAI-compatible LLM"
+    "message": "Cloud LLM APIs"
+  },
+  "groupLlmLocalNote": {
+    "message": "Nothing leaves your machine. Start the server, then load its models."
+  },
+  "groupLlmLocalTitle": {
+    "message": "Local runtimes"
   },
 
   "popupMyLanguage": {

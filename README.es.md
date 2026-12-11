@@ -22,7 +22,7 @@ Traducción bidireccional en tiempo real para el chat de <a href="https://twostr
 
 TwoStrangers te empareja con un desconocido y te deja en un chat sin idioma en común. Esta extensión arregla el chat: **sus mensajes te llegan en tu idioma y los tuyos salen en el suyo**, y el par de idiomas se detecta mientras habláis.
 
-**Ocho proveedores · motor local · detección del idioma del otro · exportación de la conversación · interfaz en inglés y español · sin backend.**
+**Nueve proveedores · LLM en la nube y en local · motor local · detección del idioma del otro · exportación de la conversación · interfaz en inglés y español · sin backend.**
 
 ## Funciones
 
@@ -33,7 +33,7 @@ TwoStrangers te empareja con un desconocido y te deja en un chat sin idioma en c
 | 🧭 **Detectar el idioma del otro** | Aprende de lo que escribe (70% de los últimos 8 mensajes, mínimo 3) y cambia *El otro habla* solo, con un aviso. Se reinicia al llegar un desconocido nuevo. |
 | 👀 **Ver lo enviado** | Bajo tus propias burbujas, en pequeño: el texto exacto que recibe la otra persona. |
 | 🔁 **Estado por burbuja** | Puntos animados mientras traduce, botón **Reintentar** si falla toda la cadena y reintento automático al volver la conexión. |
-| 🔌 **Ocho proveedores** | Google (dos endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva y cualquier LLM compatible con OpenAI. Se ordenan, activan y prueban desde las opciones. |
+| 🔌 **Nueve proveedores** | Google (dos endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva, cualquier API LLM en la nube y cualquier runtime local. Se ordenan, activan y prueban desde las opciones. |
 | 💻 **Motor local** | La Translator API de Chrome mantiene el texto en el navegador. El panel muestra el porcentaje de descarga del paquete de idioma. |
 | ⌨️ **Atajos de teclado** | `Alt+T` traducción, `Alt+Shift+T` envío traducido, `Alt+Shift+O` texto original. |
 | 💾 **Exportar conversación** | **Guardar conversación (.md)** escribe cada mensaje con su traducción y el texto que se envió. |
@@ -51,7 +51,7 @@ TwoStrangers te empareja con un desconocido y te deja en un chat sin idioma en c
     <td align="center" width="50%"><img src="docs/store/01-chat-es.jpg" width="100%" alt="Interfaz en español" /><br /><sub>Toda la interfaz sigue el idioma de tu navegador.</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/store/02-providers.jpg" width="100%" alt="Orden y configuración de proveedores" /><br /><sub>Ordena, desactiva y configura los ocho proveedores.</sub></td>
+    <td align="center" width="50%"><img src="docs/store/02-providers.jpg" width="100%" alt="Orden y configuración de proveedores" /><br /><sub>Ordena, desactiva y configura los nueve proveedores.</sub></td>
     <td align="center" width="50%"><img src="docs/store/04-diagnostics.jpg" width="100%" alt="Diagnóstico de proveedores con latencia" /><br /><sub><b>Probar proveedores</b> muestra resultado y latencia de cada uno.</sub></td>
   </tr>
 </table>
@@ -106,9 +106,15 @@ La traducción pasa por una cadena: se prueba cada proveedor en orden hasta que 
 | Mozhi | Público | URL de instancia |
 | LibreTranslate | Autoalojado | URL + clave opcional |
 | Lingva | Autoalojado | URL de instancia |
-| LLM (compatible con OpenAI) | Autoalojado | Endpoint + modelo + clave opcional |
+| LLM API | Clave de API en la nube | API predefinida + modelo (catálogo en vivo) |
+| LLM (local) | Runtime local | Runtime predefinido + modelo, sin clave |
 
-El último cubre Ollama y LM Studio en local (`http://localhost:11434/v1/chat/completions`), además de OpenRouter u OpenAI. Los endpoints propios piden permiso de host uno a uno, así que la extensión nunca tiene acceso a todos los sitios.
+El soporte de LLM está partido en dos. **LLM API** habla con servicios alojados — OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras y OpenCode Zen — mediante tres protocolos: compatible con OpenAI, Anthropic Messages y Gemini. **LLM (local)** cubre Ollama, LM Studio, llama.cpp, vLLM, LocalAI y Jan. Cada entrada acepta además una URL base propia, el protocolo se puede cambiar para pasarelas autoalojadas y la clave es opcional cuando el endpoint no la necesita.
+
+Los modelos no están escritos a mano. **Actualizar** pide al endpoint su propio catálogo `/models` (con la clave guardada) y rellena las sugerencias; el campo sigue siendo texto libre, así que un id que la API todavía no anuncia también se puede escribir. El catálogo se guarda por endpoint en `chrome.storage.local`. Las APIs en la nube necesitan permiso `https://…` y los runtimes locales `http://…`; ambos se piden origen a origen al pulsar **Actualizar** o **Permitir**.
+
+> [!NOTE]
+> OpenCode Go no es un preset a propósito: se vende como plan para agentes de programación y sus términos restringen ese tipo de tráfico. Usa **Endpoint propio** con la URL base que documente tu plan si te aplica.
 
 **Probar proveedores** lanza una traducción de muestra contra cada proveedor configurado y muestra resultado y latencia: la forma más rápida de ver qué instancias públicas siguen vivas hoy.
 
@@ -141,7 +147,7 @@ npm install --no-save playwright-core
 node test/e2e.js
 ```
 
-Abren un Chromium con la extensión descomprimida y simulan el DOM del chat sobre el sitio real. La batería cubre traducción en ambos sentidos, cambio de idioma, restauración de originales, detección del idioma del otro, anotación del texto enviado, reintento por burbuja con la cadena agotada, copia de seguridad de ajustes, exportación de la conversación, la ruta de los atajos y errores de página.
+Abren un Chromium con la extensión descomprimida y simulan el DOM del chat sobre el sitio real. La batería cubre traducción en ambos sentidos, cambio de idioma, restauración de originales, detección del idioma del otro, anotación del texto enviado, reintento por burbuja con la cadena agotada, la página de los nueve proveedores, los controles de preset y catálogo de modelos, copia de seguridad de ajustes, exportación de la conversación, la ruta de los atajos y errores de página.
 
 El texto de la ficha de la Chrome Web Store, la justificación de permisos, las capturas y el arte promocional están en [STORE.md](STORE.md).
 

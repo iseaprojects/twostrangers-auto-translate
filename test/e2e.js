@@ -407,14 +407,54 @@ async function main() {
 
   const providerRows = await optionsPage.locator('.provider').count();
   const chainText = await optionsPage.locator('#chain').textContent();
-  check('options lists every provider', providerRows === 8, String(providerRows));
+  check('options lists every provider', providerRows === 9, String(providerRows));
   check('options shows the active chain', /Google/.test(chainText || ''), chainText || '');
+
+  const cloudApis = await optionsPage.locator('#field-llmApi option').count();
+  const localApis = await optionsPage.locator('#field-localApi option').count();
+  const protocols = await optionsPage.locator('#field-llmProtocol option').count();
+  const refreshButtons = await optionsPage.locator('[data-refresh-models]').count();
+  const hasOpenCode = await optionsPage.locator('#field-llmApi option[value="opencode"]').count();
+  check(
+    'options exposes cloud APIs and local runtimes',
+    cloudApis >= 10 && localApis >= 6,
+    `cloud ${cloudApis} / local ${localApis}`
+  );
+  check(
+    'model fields stay free text with a catalogue and refresh',
+    protocols === 3 && refreshButtons === 2 && (await optionsPage.locator('#models-llm').count()) === 1,
+    `protocols ${protocols} / refresh ${refreshButtons}`
+  );
+  check('OpenCode Zen is a preset', hasOpenCode === 1, String(hasOpenCode));
+
+  await optionsPage.selectOption('#field-llmApi', 'anthropic');
+  await optionsPage.waitForTimeout(300);
+  const presetProtocol = await optionsPage.locator('#field-llmProtocol').inputValue();
+  check('choosing a preset selects its API type', presetProtocol === 'anthropic', presetProtocol);
+  await optionsPage.selectOption('#field-llmApi', 'openai');
+  await optionsPage.waitForTimeout(300);
+
+  await optionsPage.locator('[data-refresh-models="llm"]').click();
+  let modelStatus = '';
+  try {
+    await optionsPage.waitForFunction(
+      () => {
+        const element = document.querySelector('[data-model-status="llm"]');
+        return element && element.dataset.kind === 'error';
+      },
+      { timeout: 10000 }
+    );
+    modelStatus = await optionsPage.locator('[data-model-status="llm"]').textContent();
+  } catch {
+    modelStatus = '';
+  }
+  check('model refresh explains a missing API key', /key|clave/i.test(modelStatus), modelStatus);
 
   await optionsPage.locator('#diagnose').click();
   let diagStates = null;
   try {
     await optionsPage.waitForFunction(
-      () => document.querySelectorAll('#diag li').length >= 8,
+      () => document.querySelectorAll('#diag li').length >= 9,
       { timeout: 40000 }
     );
     diagStates = await optionsPage.evaluate(() =>
@@ -425,7 +465,7 @@ async function main() {
   }
   check(
     'diagnostics render a row per provider',
-    !!diagStates && diagStates.length === 8 && diagStates.includes('ok'),
+    !!diagStates && diagStates.length === 9 && diagStates.includes('ok'),
     JSON.stringify(diagStates)
   );
 
@@ -443,7 +483,7 @@ async function main() {
   }
   check(
     'settings export downloads a JSON backup',
-    !!backup && backup.app === 'twostrangers-auto-translate' && backup.providers.order.length === 8,
+    !!backup && backup.app === 'twostrangers-auto-translate' && backup.providers.order.length === 9,
     backup ? Object.keys(backup.settings).join(',') : 'none'
   );
 
@@ -474,7 +514,7 @@ async function main() {
   await optionsPage.evaluate(() =>
     chrome.storage.sync.set({
       providers: {
-        order: ['google', 'google-clients5', 'mymemory', 'mozhi', 'deepl', 'libretranslate', 'lingva', 'llm'],
+        order: ['google', 'google-clients5', 'mymemory', 'mozhi', 'deepl', 'libretranslate', 'lingva', 'llm', 'llm-local'],
         enabled: {
           google: false,
           'google-clients5': false,
@@ -484,6 +524,7 @@ async function main() {
           libretranslate: false,
           lingva: false,
           llm: false,
+          'llm-local': false,
         },
       },
     })

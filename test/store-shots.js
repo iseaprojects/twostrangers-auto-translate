@@ -128,7 +128,7 @@ async function capture(locale, suffix) {
 
   await options.click('#diagnose');
   await options
-    .waitForFunction(() => document.querySelectorAll('#diag li').length >= 8, { timeout: 40000 })
+    .waitForFunction(() => document.querySelectorAll('#diag li').length >= 9, { timeout: 40000 })
     .catch(() => null);
   await options.evaluate(() => {
     const card = document.querySelectorAll('.card')[2];

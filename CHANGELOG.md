@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.3.0
+
+LLM release.
+
+- **Cloud LLMs and local runtimes are separate** — the chain now has two LLM
+  entries. `LLM API` covers hosted services, `LLM (local)` covers runtimes on
+  your machine, and each keeps its own preset, model and key.
+- **Multiple API presets** — OpenAI, Anthropic, Google Gemini, DeepSeek,
+  Mistral, Groq, xAI, Together AI, OpenRouter, Cerebras and OpenCode Zen, plus a
+  custom endpoint. Three wire protocols are implemented (OpenAI-compatible,
+  Anthropic Messages, Gemini), and the protocol can be switched for self-hosted
+  gateways.
+- **Local runtimes** — Ollama, LM Studio, llama.cpp, vLLM, LocalAI and Jan, all
+  keyless by default.
+- **Live model catalogues** — `Refresh` reads each API's own `/models` endpoint
+  with the stored key and fills a datalist. Models are not hardcoded, the field
+  stays free text, and results are cached per endpoint in
+  `chrome.storage.local`. The options page also links to each provider's model
+  catalogue.
+- **Migration** — the single LLM configuration from 1.2 is kept: local hosts
+  move to `LLM (local)`, remote ones become a custom cloud API, and full
+  endpoint URLs are trimmed back to their base.
+- **Permissions** — `http://*/*` is now available as an optional host
+  permission so local runtimes can be called; each origin is still requested on
+  demand.
+- **Tests and docs** — 22 provider unit checks, 45 end-to-end checks, updated
+  README (English and Spanish), store copy and privacy notes.
+
 ## 1.2.0
 
 International release.

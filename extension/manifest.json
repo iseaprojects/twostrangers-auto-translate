@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "default_locale": "en",
   "description": "__MSG_extDesc__",
   "minimum_chrome_version": "120",
@@ -13,7 +13,7 @@
     "https://api.mymemory.translated.net/*",
     "https://mozhi.aryak.me/*"
   ],
-  "optional_host_permissions": ["https://*/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
   "background": {
     "service_worker": "src/background.js",
     "type": "module"

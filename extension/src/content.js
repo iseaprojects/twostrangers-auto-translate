@@ -114,6 +114,7 @@
     libretranslate: 'LibreTranslate',
     lingva: 'Lingva',
     llm: 'LLM',
+    'llm-local': 'LLM (local)',
     'chrome-local': 'Chrome local',
   };
 

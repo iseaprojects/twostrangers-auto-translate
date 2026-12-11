@@ -9,7 +9,7 @@ listing can be filled without re-capturing anything. Assets live in
 | Field | Value |
 | --- | --- |
 | Name | `TwoStrangers Auto-Translate` |
-| Summary (132 chars max) | `Translate the TwoStrangers chat both ways in real time: 8 providers, auto language detection and a private on-device engine.` |
+| Summary (132 chars max) | `Translate the TwoStrangers chat both ways: 9 providers, cloud or local LLMs, auto detection and a private on-device engine.` |
 | Category | Productivity |
 | Language | English (default) · Spanish |
 | Icon | `extension/icons/128.png` |
@@ -32,19 +32,29 @@ real time, in both directions:
 • The stranger's language is detected from what they write, so you do not have
   to pick it.
 
-EIGHT PROVIDERS, ONE CHAIN
-Google (two endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva and any
-OpenAI-compatible LLM. They are tried in order until one answers, with request
-pacing, a cache and an 8-second timeout per provider. A dead service never
-blocks a message. You can reorder, disable and test each provider, and see its
-latency, from the options page.
+NINE PROVIDERS, ONE CHAIN
+Google (two endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva, any
+cloud LLM API and any local LLM runtime. Cloud APIs cover OpenAI, Anthropic,
+Google Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras and
+OpenCode Zen; local runtimes cover Ollama, LM Studio, llama.cpp, vLLM, LocalAI
+and Jan. Providers are tried in order until one answers, with request pacing, a
+cache and an 8-second timeout per provider. A dead service never blocks a
+message. You can reorder, disable and test each provider, and see its latency,
+from the options page.
+
+MODELS THAT DO NOT GO STALE
+Pick the API and press Refresh: the extension asks that endpoint for its own
+model catalogue and fills the suggestions. The model field stays free text, so
+a brand-new id can be typed before the API lists it. Every provider accepts a
+custom base URL and one of three protocols (OpenAI-compatible, Anthropic
+Messages, Gemini).
 
 PRIVATE BY DESIGN
 No account, no backend, no analytics. Settings and keys stay in Chrome's synced
 storage. Prefer to keep the text on your machine? Switch to the Chrome on-device
 engine: translation runs locally after a one-time language-pack download, and
 the panel shows the progress. For anything else, a self-hosted LibreTranslate,
-Lingva or LLM endpoint asks for host permission individually.
+Lingva or local LLM endpoint asks for host permission individually.
 
 BUILT FOR LONG CHATS
 • Per-bubble state: animated dots while translating, a Retry button when every
@@ -92,7 +102,7 @@ Regenerate with `npm run store:shots` and `npm run store:art`.
 | `storage` | Saves the user's language pair, toggles, provider order and provider keys. Keys never leave `chrome.storage.sync`. |
 | `https://twostrangers.pages.dev/*` | Reads the chat bubbles to translate them in place and wraps the page WebSocket so outgoing messages can be translated. No other site is read. |
 | `https://translate.googleapis.com/*`, `https://clients5.google.com/*`, `https://api.mymemory.translated.net/*`, `https://mozhi.aryak.me/*` | Default public translation providers. Only the text being translated is sent. |
-| `optional_host_permissions` (`https://*/*`) | Requested one origin at a time, only when the user configures a self-hosted provider (DeepL proxies, LibreTranslate, Lingva, an LLM endpoint). Denying it leaves the defaults working. |
+| `optional_host_permissions` (`https://*/*`, `http://*/*`) | Requested one origin at a time, only when the user configures a self-hosted or cloud provider (DeepL proxies, LibreTranslate, Lingva, an LLM API) or a local runtime on `http://localhost`. Denying it leaves the defaults working. |
 
 No `tabs`, no `scripting`, no `webRequest`, no remote code, no evaluation.
 

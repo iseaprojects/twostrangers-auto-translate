@@ -15,7 +15,9 @@ selected:
 | MyMemory | `api.mymemory.translated.net` | Only if both Google endpoints fail |
 | Mozhi | the instance URL you configure | Only if enabled and configured |
 | DeepL | `api.deepl.com` / `api-free.deepl.com` | Only if you add a key |
-| LibreTranslate / Lingva / LLM | the URL you configure | Only if you configure it |
+| LibreTranslate / Lingva | the URL you configure | Only if you configure it |
+| Cloud LLM API | the API you pick (OpenAI, Anthropic, Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras, OpenCode Zen or a custom URL) | Only if enabled and configured |
+| Local LLM runtime | `localhost` (Ollama, LM Studio, llama.cpp, vLLM, LocalAI, Jan) | Only if enabled; text does not leave your machine |
 
 No message text is ever sent to the extension author or to any other service.
 
@@ -36,7 +38,17 @@ No message text is ever sent to the extension author or to any other service.
   translated messages.
 - The translation endpoints listed above — required for the default engines.
 - `optional_host_permissions` — requested one domain at a time, only when you
-  configure a self-hosted provider. Nothing else is granted by default.
+  configure a self-hosted provider, a cloud LLM API or a local runtime. Nothing
+  else is granted by default. Local runtimes use `http://localhost`. Pressing
+  **Refresh** in the model field requests that origin before reading the model
+  catalogue.
+
+## Model catalogues
+
+When you press **Refresh**, the extension sends the stored API key to the
+selected provider's `/models` endpoint to read the list of available models.
+That response is cached in `chrome.storage.local` on your device. Nothing is
+sent to the extension author. Models can always be typed by hand instead.
 
 ## Third parties
 

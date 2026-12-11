@@ -7,10 +7,19 @@ import {
   normaliseProviders,
   isConfigured,
   providerChain,
+  LLM_APIS,
+  LLM_LOCAL,
+  llmSettings,
 } from './providers.js';
 
 const t = (key, substitutions, fallback) =>
   globalThis.tsxI18n ? globalThis.tsxI18n.t(key, substitutions, fallback) : fallback ?? key;
+
+const PROTOCOLS = [
+  { value: 'openai', labelKey: 'protocolOpenai', label: 'OpenAI-compatible' },
+  { value: 'anthropic', labelKey: 'protocolAnthropic', label: 'Anthropic Messages' },
+  { value: 'gemini', labelKey: 'protocolGemini', label: 'Google Gemini' },
+];
 
 const FIELD_GROUPS = [
   {
@@ -85,32 +94,47 @@ const FIELD_GROUPS = [
   {
     id: 'llm',
     titleKey: 'groupLlmTitle',
-    title: 'OpenAI-compatible LLM',
+    title: 'Cloud LLM APIs',
     noteKey: 'groupLlmNote',
-    note: 'Ollama, LM Studio, OpenRouter, OpenAI… any chat completions endpoint.',
+    note: 'Pick an API, then load its model list. The model field also accepts any id you type.',
     fields: [
+      { key: 'llmApi', labelKey: 'fieldApi', label: 'API', type: 'select', presets: 'cloud' },
+      { key: 'llmProtocol', labelKey: 'fieldProtocol', label: 'API type', type: 'protocol' },
       {
         key: 'llmUrl',
-        labelKey: 'fieldEndpoint',
-        label: 'Endpoint',
+        labelKey: 'fieldBaseUrl',
+        label: 'Base URL',
         type: 'url',
-        placeholder: 'http://localhost:11434/v1/chat/completions',
+        placeholder: 'https://api.example.com/v1',
+      },
+      { key: 'llmModel', labelKey: 'fieldModel', label: 'Model', type: 'model', modelsFor: 'llm' },
+      { key: 'llmKey', labelKey: 'fieldApiKey', label: 'API key', type: 'password' },
+    ],
+  },
+  {
+    id: 'llm-local',
+    titleKey: 'groupLlmLocalTitle',
+    title: 'Local runtimes',
+    noteKey: 'groupLlmLocalNote',
+    note: 'Nothing leaves your machine. Start the server, then load its models.',
+    fields: [
+      { key: 'localApi', labelKey: 'fieldRuntime', label: 'Runtime', type: 'select', presets: 'local' },
+      { key: 'localProtocol', labelKey: 'fieldProtocol', label: 'API type', type: 'protocol' },
+      {
+        key: 'localUrl',
+        labelKey: 'fieldBaseUrl',
+        label: 'Base URL',
+        type: 'url',
+        placeholder: 'http://localhost:11434/v1',
       },
       {
-        key: 'llmModel',
+        key: 'localModel',
         labelKey: 'fieldModel',
         label: 'Model',
-        type: 'text',
-        placeholder: 'llama3.1',
+        type: 'model',
+        modelsFor: 'llm-local',
       },
-      {
-        key: 'llmKey',
-        labelKey: 'fieldApiKey',
-        label: 'API key',
-        type: 'password',
-        placeholderKey: 'fieldOptionalLocal',
-        placeholder: 'optional on local',
-      },
+      { key: 'localKey', labelKey: 'fieldApiKey', label: 'API key', type: 'password', placeholderKey: 'fieldOptionalLocal', placeholder: 'optional on local' },
     ],
   },
 ];
@@ -121,6 +145,122 @@ const $ = (selector) => document.querySelector(selector);
 
 let config = normaliseProviders(null);
 let saveTimer = 0;
+let modelCache = {};
+
+/* ---------------------------------------------------------- model lists -- */
+
+function presetForGroup(id) {
+  return id === 'llm-local'
+    ? llmSettings(config, 'local').preset
+    : llmSettings(config, 'cloud').preset;
+}
+
+function cacheKey(id) {
+  const settings = llmSettings(config, id === 'llm-local' ? 'local' : 'cloud');
+  return `${id}|${settings.protocol}|${settings.base}`;
+}
+
+function cachedModels(id) {
+  const entry = modelCache[cacheKey(id)];
+  return entry && Array.isArray(entry.models) ? entry.models : [];
+}
+
+async function persistModelCache() {
+  const keys = Object.keys(modelCache);
+  if (keys.length > 30) {
+    keys.sort((a, b) => (modelCache[a].at || 0) - (modelCache[b].at || 0));
+    for (const key of keys.slice(0, keys.length - 30)) delete modelCache[key];
+  }
+  await chrome.storage.local.set({ modelCache }).catch(() => {});
+}
+
+function fillDatalist(id) {
+  const list = document.getElementById(`models-${id}`);
+  if (!list) return;
+  list.textContent = '';
+  for (const model of cachedModels(id)) {
+    const option = document.createElement('option');
+    option.value = model.id;
+    if (model.label && model.label !== model.id) option.label = model.label;
+    list.appendChild(option);
+  }
+}
+
+function updateModelStatus(id) {
+  const element = document.querySelector(`[data-model-status="${id}"]`);
+  if (!element) return;
+  element.textContent = '';
+  const models = cachedModels(id);
+  if (models.length) {
+    element.append(t('modelsLoaded', [String(models.length)]));
+  } else {
+    element.dataset.kind = '';
+  }
+  const docs = presetForGroup(id).docs;
+  if (docs) {
+    if (element.textContent) element.append(' · ');
+    const link = document.createElement('a');
+    link.href = docs;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    link.className = 'models-docs';
+    link.textContent = t('modelsDocs');
+    element.append(link);
+  }
+}
+
+async function refreshModels(id) {
+  const button = document.querySelector(`[data-refresh-models="${id}"]`);
+  const status = document.querySelector(`[data-model-status="${id}"]`);
+  const settings = llmSettings(config, id === 'llm-local' ? 'local' : 'cloud');
+  if (!settings.base) {
+    if (status) {
+      status.dataset.kind = 'error';
+      status.textContent = t('errNoUrl');
+    }
+    return;
+  }
+  if (settings.preset.needsKey && !settings.key) {
+    if (status) {
+      status.dataset.kind = 'error';
+      status.textContent = t('errNoKey');
+    }
+    return;
+  }
+  const pattern = permissionPattern(id);
+  if (pattern) {
+    // Called straight from the click handler so Chrome keeps the user gesture.
+    await chrome.permissions.request({ origins: [pattern] }).catch(() => false);
+  }
+  if (button) button.disabled = true;
+  if (status) {
+    status.dataset.kind = '';
+    status.textContent = t('modelsLoading');
+  }
+  try {
+    await flushSave();
+    const response = await chrome.runtime.sendMessage({ type: 'models', provider: id });
+    if (!response || !response.ok) {
+      if (status) {
+        status.dataset.kind = 'error';
+        status.textContent = (response && response.error) || t('modelsFailed');
+      }
+      return;
+    }
+    modelCache[cacheKey(id)] = { at: Date.now(), models: response.models };
+    await persistModelCache();
+    fillDatalist(id);
+    if (status) status.dataset.kind = 'ok';
+    updateModelStatus(id);
+  } catch (error) {
+    if (status) {
+      status.dataset.kind = 'error';
+      status.textContent = String(error);
+    }
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
 
 /* ------------------------------------------------------------------ save -- */
 
@@ -131,6 +271,12 @@ function save() {
     renderChain();
     await refreshPermissions();
   }, 250);
+}
+
+async function flushSave() {
+  clearTimeout(saveTimer);
+  await chrome.storage.sync.set({ providers: config });
+  renderChain();
 }
 
 /* -------------------------------------------------------------- renderers -- */
@@ -209,6 +355,121 @@ function renderChain() {
     : t('optionsChainEmpty');
 }
 
+function textControl(group, field) {
+  const input = document.createElement('input');
+  input.id = `field-${field.key}`;
+  input.type = field.type;
+  input.placeholder = field.placeholderKey
+    ? t(field.placeholderKey, undefined, field.placeholder)
+    : field.placeholder || '';
+  input.value = config[field.key] || '';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.addEventListener('input', () => {
+    config[field.key] = input.value;
+    save();
+  });
+  if (field.type === 'url' && (group.id === 'llm' || group.id === 'llm-local')) {
+    const settings = llmSettings(config, group.id === 'llm-local' ? 'local' : 'cloud');
+    if (!input.value && settings.base) input.placeholder = settings.base;
+    input.addEventListener('change', () => {
+      fillDatalist(group.id);
+      updateModelStatus(group.id);
+    });
+  }
+  return input;
+}
+
+function presetOptions(kind) {
+  return (kind === 'local' ? LLM_LOCAL : LLM_APIS).map((preset) => ({
+    value: preset.id,
+    label: preset.name,
+  }));
+}
+
+function selectControl(group, field) {
+  const select = document.createElement('select');
+  select.id = `field-${field.key}`;
+
+  const usesPresets = !!field.presets;
+  const options = usesPresets
+    ? presetOptions(field.presets)
+    : PROTOCOLS.map((protocol) => ({
+        value: protocol.value,
+        label: t(protocol.labelKey, undefined, protocol.label),
+      }));
+  for (const option of options) {
+    const element = document.createElement('option');
+    element.value = option.value;
+    element.textContent = option.label;
+    select.appendChild(element);
+  }
+
+  if (usesPresets) {
+    select.value = config[field.key] || options[0].value;
+  } else {
+    const kind = field.key.startsWith('local') ? 'local' : 'cloud';
+    select.value = config[field.key] || llmSettings(config, kind).preset.api;
+  }
+
+  select.addEventListener('change', () => {
+    config[field.key] = select.value;
+    if (usesPresets) {
+      const prefix = field.presets === 'local' ? 'local' : 'llm';
+      const preset = (field.presets === 'local' ? LLM_LOCAL : LLM_APIS).find(
+        (item) => item.id === select.value
+      );
+      if (preset) config[`${prefix}Protocol`] = preset.api;
+      // A preset switch drops any manual base override, otherwise the old URL
+      // would silently win over the new preset.
+      config[`${prefix}Url`] = '';
+    }
+    save();
+    renderFields();
+    refreshPermissions();
+  });
+  return select;
+}
+
+function modelControl(group, field) {
+  const holder = document.createElement('div');
+  holder.className = 'model-wrap';
+
+  const line = document.createElement('div');
+  line.className = 'model-row';
+
+  const input = document.createElement('input');
+  input.id = `field-${field.key}`;
+  input.type = 'text';
+  input.value = config[field.key] || '';
+  input.placeholder = t('fieldModelPlaceholder', undefined, 'model id');
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.setAttribute('list', `models-${field.modelsFor}`);
+  input.addEventListener('input', () => {
+    config[field.key] = input.value;
+    save();
+  });
+
+  const refresh = document.createElement('button');
+  refresh.type = 'button';
+  refresh.className = 'btn btn--small';
+  refresh.dataset.refreshModels = field.modelsFor;
+  refresh.textContent = t('modelsRefresh');
+  refresh.addEventListener('click', () => refreshModels(field.modelsFor));
+
+  const datalist = document.createElement('datalist');
+  datalist.id = `models-${field.modelsFor}`;
+
+  const status = document.createElement('p');
+  status.className = 'hint';
+  status.dataset.modelStatus = field.modelsFor;
+
+  line.append(input, refresh);
+  holder.append(line, datalist, status);
+  return holder;
+}
+
 function renderFields() {
   const container = $('#fields');
   container.textContent = '';
@@ -237,21 +498,12 @@ function renderFields() {
       label.textContent = t(field.labelKey, undefined, field.label);
       label.htmlFor = `field-${field.key}`;
 
-      const input = document.createElement('input');
-      input.id = `field-${field.key}`;
-      input.type = field.type;
-      input.placeholder = field.placeholderKey
-        ? t(field.placeholderKey, undefined, field.placeholder)
-        : field.placeholder || '';
-      input.value = config[field.key] || '';
-      input.autocomplete = 'off';
-      input.spellcheck = false;
-      input.addEventListener('input', () => {
-        config[field.key] = input.value;
-        save();
-      });
+      let control;
+      if (field.type === 'select' || field.type === 'protocol') control = selectControl(group, field);
+      else if (field.type === 'model') control = modelControl(group, field);
+      else control = textControl(group, field);
 
-      row.append(label, input);
+      row.append(label, control);
       wrap.appendChild(row);
     }
 
@@ -267,8 +519,7 @@ function renderFields() {
     allow.textContent = t('optionsAllow');
     permission.append(notice, allow);
 
-    const button = allow;
-    button.addEventListener('click', () => {
+    allow.addEventListener('click', () => {
       const pattern = permissionPattern(group.id);
       if (!pattern) return;
       chrome.permissions.request({ origins: [pattern] }).then(() => refreshPermissions());
@@ -276,6 +527,11 @@ function renderFields() {
 
     wrap.appendChild(permission);
     container.appendChild(wrap);
+  }
+
+  for (const id of ['llm', 'llm-local']) {
+    fillDatalist(id);
+    updateModelStatus(id);
   }
 }
 
@@ -304,8 +560,15 @@ function permissionPattern(id) {
       return originPattern(config.libreUrl);
     case 'lingva':
       return originPattern(config.lingvaUrl);
-    case 'llm':
-      return originPattern(config.llmUrl);
+    case 'llm': {
+      const settings = llmSettings(config, 'cloud');
+      if (!settings.base || (settings.preset.needsKey && !settings.key)) return null;
+      return originPattern(settings.base);
+    }
+    case 'llm-local': {
+      const settings = llmSettings(config, 'local');
+      return settings.base ? originPattern(settings.base) : null;
+    }
     default:
       return null;
   }
@@ -482,6 +745,8 @@ async function boot() {
 
   const stored = await chrome.storage.sync.get({ providers: DEFAULT_PROVIDERS });
   config = normaliseProviders(stored.providers);
+  const local = await chrome.storage.local.get({ modelCache: {} }).catch(() => ({ modelCache: {} }));
+  modelCache = local && typeof local.modelCache === 'object' && local.modelCache ? local.modelCache : {};
 
   renderProviders();
   renderFields();

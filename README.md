@@ -22,7 +22,7 @@ Real-time, two-way translation for the <a href="https://twostrangers.pages.dev/c
 
 TwoStrangers pairs you with a stranger and drops you into a chat with no shared language. This extension fixes the chat: **their messages arrive in your language, yours leave in theirs**, and the language pair is detected while you talk.
 
-**Eight providers · on-device engine · peer-language detection · transcript export · English/Spanish UI · zero backend.**
+**Nine providers · cloud and local LLMs · on-device engine · peer-language detection · transcript export · English/Spanish UI · zero backend.**
 
 ## Features
 
@@ -33,7 +33,7 @@ TwoStrangers pairs you with a stranger and drops you into a chat with no shared 
 | 🧭 **Detect the peer's language** | Learns from what they write (70% of the last 8 messages, minimum 3) and switches *They speak* by itself, with a toast. Resets when a new stranger arrives. |
 | 👀 **Show what was sent** | Under your own bubbles, in small type: the exact text the other person receives. |
 | 🔁 **Per-bubble state** | Animated dots while translating, a **Retry** button when the whole chain fails, and automatic retry when the connection comes back. |
-| 🔌 **Eight providers** | Google (two endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva and any OpenAI-compatible LLM. Reorder, enable and test them from the options page. |
+| 🔌 **Nine providers** | Google (two endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva, any cloud LLM API and any local runtime. Reorder, enable and test them from the options page. |
 | 💻 **On-device engine** | Chrome's Translator API keeps the text in the browser. The panel shows the language-pack download percentage. |
 | ⌨️ **Keyboard shortcuts** | `Alt+T` translation, `Alt+Shift+T` translated sending, `Alt+Shift+O` original text. |
 | 💾 **Transcript export** | **Save conversation (.md)** writes every message with its translation and the text that was sent. |
@@ -51,7 +51,7 @@ TwoStrangers pairs you with a stranger and drops you into a chat with no shared 
     <td align="center" width="50%"><img src="docs/store/01-chat-es.jpg" width="100%" alt="Spanish interface" /><br /><sub>The whole interface follows your browser language.</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/store/02-providers.jpg" width="100%" alt="Provider order and configuration" /><br /><sub>Reorder, disable and configure the eight providers.</sub></td>
+    <td align="center" width="50%"><img src="docs/store/02-providers.jpg" width="100%" alt="Provider order and configuration" /><br /><sub>Reorder, disable and configure the nine providers.</sub></td>
     <td align="center" width="50%"><img src="docs/store/04-diagnostics.jpg" width="100%" alt="Provider diagnostics with latency" /><br /><sub><b>Test providers</b> shows result and latency for each one.</sub></td>
   </tr>
 </table>
@@ -106,9 +106,15 @@ Translation runs through a chain: each provider is tried in order until one answ
 | Mozhi | Public | Instance URL |
 | LibreTranslate | Self-hosted | URL + optional key |
 | Lingva | Self-hosted | Instance URL |
-| LLM (OpenAI-compatible) | Self-hosted | Endpoint + model + optional key |
+| LLM API | Cloud API key | API preset + model (catalogue fetched live) |
+| LLM (local) | Local runtime | Runtime preset + model, no key |
 
-The last one covers Ollama and LM Studio locally (`http://localhost:11434/v1/chat/completions`) as well as OpenRouter or OpenAI. Custom endpoints ask for host permission individually, so the extension never gets access to every site.
+LLM support is split in two. **LLM API** talks to hosted services — OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras and OpenCode Zen — over three wire protocols: OpenAI-compatible, Anthropic Messages and Gemini. **LLM (local)** covers Ollama, LM Studio, llama.cpp, vLLM, LocalAI and Jan. Every entry also accepts a custom base URL, the protocol can be switched for self-hosted gateways, and the API key is optional where the endpoint does not need one.
+
+Models are not hardcoded. **Refresh** asks the endpoint for its own `/models` catalogue (with the stored key) and fills the suggestions; the field stays free text, so an id the API does not report yet can still be typed. The catalogue is cached per endpoint in `chrome.storage.local`. Cloud APIs need `https://…` host permission, local runtimes need `http://…`, and both are requested one origin at a time when you press **Refresh** or **Allow**.
+
+> [!NOTE]
+> OpenCode Go is deliberately not a preset: it is sold as a coding-agent plan and its terms restrict that kind of traffic. Use **Custom endpoint** with the base URL your plan documents if it applies to you.
 
 **Test providers** runs one sample translation per configured provider and shows result and latency — the fastest way to see which public instances are alive today.
 
@@ -141,7 +147,7 @@ npm install --no-save playwright-core
 node test/e2e.js
 ```
 
-They launch a headed Chromium with the unpacked extension and drive a stand-in for the chat DOM on the real site. The suite covers translation in both directions, language switching, restoring originals, peer-language detection, sent-text annotations, per-bubble retry through an exhausted provider chain, settings backup, transcript export, the command path and page errors.
+They launch a headed Chromium with the unpacked extension and drive a stand-in for the chat DOM on the real site. The suite covers translation in both directions, language switching, restoring originals, peer-language detection, sent-text annotations, per-bubble retry through an exhausted provider chain, the nine-provider options page, LLM preset and model-list controls, settings backup, transcript export, the command path and page errors.
 
 The Chrome Web Store listing copy, permission justifications, screenshots and promo art live in [STORE.md](STORE.md).
 

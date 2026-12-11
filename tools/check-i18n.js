@@ -26,7 +26,7 @@ const FILES = [
   'extension/src/popup.html',
 ];
 
-const DYNAMIC = ['google', 'googleclients5', 'mymemory', 'mozhi', 'deepl', 'libretranslate', 'lingva', 'llm'].map(
+const DYNAMIC = ['google', 'googleclients5', 'mymemory', 'mozhi', 'deepl', 'libretranslate', 'lingva', 'llm', 'llmlocal'].map(
   (id) => `provider_${id}_desc`
 );
 

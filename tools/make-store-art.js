@@ -140,13 +140,13 @@ const COPY = {
   en: {
     h1: 'Talk to anyone.<br /><em>Read in your language.</em>',
     p: 'Incoming messages translated in place. Yours sent in theirs. The language is detected for you.',
-    chips: ['8 providers', 'On-device engine', 'English · Español'],
+    chips: ['9 providers', 'Cloud or local LLMs', 'English · Español'],
     shot: '01-chat.jpg',
   },
   es: {
     h1: 'Habla con cualquiera.<br /><em>Lee en tu idioma.</em>',
     p: 'Los mensajes que recibes se traducen en el sitio. Los tuyos se envían en su idioma. El idioma se detecta solo.',
-    chips: ['8 proveedores', 'Motor local', 'Inglés · Español'],
+    chips: ['9 proveedores', 'LLM en la nube o local', 'Inglés · Español'],
     shot: '01-chat-es.jpg',
   },
 };
