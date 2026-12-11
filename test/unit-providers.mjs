@@ -13,6 +13,9 @@ import {
   isConfigured,
   providerChain,
   LANGUAGE_NAMES,
+  LLM_APIS,
+  LLM_LOCAL,
+  LLM_PROTOCOLS,
   llmSettings,
   llmChatUrl,
   llmModelsRequest,
@@ -375,6 +378,21 @@ const text = 'hey there';
 
     assert.equal(normaliseProviders({ llmApi: 'groq' }).llmApi, 'groq');
     assert.equal(normaliseProviders({ llmApi: 'bogus' }).llmApi, 'openai');
+  });
+
+  check('LLM presets are data-valid', () => {
+    for (const list of [LLM_APIS, LLM_LOCAL]) {
+      const ids = list.map((preset) => preset.id);
+      assert.equal(new Set(ids).size, ids.length, 'duplicate preset id');
+      for (const preset of list) {
+        assert.ok(preset.name, `${preset.id} needs a name`);
+        assert.ok(LLM_PROTOCOLS[preset.api], `${preset.id} has an unknown protocol`);
+        assert.equal(typeof preset.needsKey, 'boolean', `${preset.id} needs needsKey`);
+        if (preset.base) assert.ok(/^https?:\/\//.test(preset.base), `${preset.id} base must be a URL`);
+      }
+      assert.equal(ids[ids.length - 1], 'custom', 'custom endpoint must stay last');
+    }
+    assert.ok(LLM_LOCAL.every((preset) => !preset.base || preset.base.startsWith('http://localhost')));
   });
 
   check('normaliseProviders fills defaults and keeps a custom order', () => {

@@ -25,7 +25,7 @@ LLM release.
 - **Permissions** — `http://*/*` is now available as an optional host
   permission so local runtimes can be called; each origin is still requested on
   demand.
-- **Tests and docs** — 22 provider unit checks, 45 end-to-end checks, updated
+- **Tests and docs** — 23 provider unit checks, 45 end-to-end checks, updated
   README (English and Spanish), store copy and privacy notes.
 
 ## 1.2.0
