@@ -26,18 +26,18 @@ TwoStrangers te empareja con un desconocido y te deja en un chat sin idioma en c
 
 ## Funciones
 
-| | Función | Qué hace |
-| :--: | --- | --- |
-| 🌍 | **Traducir recibidos** | Cada burbuja del otro se sustituye por la traducción, en el sitio. El original queda en el tooltip y, si quieres, encima del texto. |
-| ✍️ | **Enviar traducido** | Envuelve `WebSocket.prototype.send` y manda tu mensaje ya traducido al idioma del otro. Tú sigues viendo exactamente lo que escribiste. |
-| 🧭 | **Detectar el idioma del otro** | Aprende de lo que escribe (70% de los últimos 8 mensajes, mínimo 3) y cambia *El otro habla* solo, con un aviso. Se reinicia al llegar un desconocido nuevo. |
-| 👀 | **Ver lo enviado** | Bajo tus propias burbujas, en pequeño: el texto exacto que recibe la otra persona. |
-| 🔁 | **Estado por burbuja** | Puntos animados mientras traduce, botón **Reintentar** si falla toda la cadena y reintento automático al volver la conexión. |
-| 🔌 | **Ocho proveedores** | Google (dos endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva y cualquier LLM compatible con OpenAI. Se ordenan, activan y prueban desde las opciones. |
-| 💻 | **Motor local** | La Translator API de Chrome mantiene el texto en el navegador. El panel muestra el porcentaje de descarga del paquete de idioma. |
-| ⌨️ | **Atajos de teclado** | `Alt+T` traducción, `Alt+Shift+T` envío traducido, `Alt+Shift+O` texto original. |
-| 💾 | **Exportar conversación** | **Guardar conversación (.md)** escribe cada mensaje con su traducción y el texto que se envió. |
-| 🌐 | **Interfaz localizada** | Inglés y español, siguiendo el idioma del navegador. Añadir otro idioma es un archivo JSON. |
+| Función | Qué hace |
+| --- | --- |
+| 🌍 **Traducir recibidos** | Cada burbuja del otro se sustituye por la traducción, en el sitio. El original queda en el tooltip y, si quieres, encima del texto. |
+| ✍️ **Enviar traducido** | Envuelve `WebSocket.prototype.send` y manda tu mensaje ya traducido al idioma del otro. Tú sigues viendo exactamente lo que escribiste. |
+| 🧭 **Detectar el idioma del otro** | Aprende de lo que escribe (70% de los últimos 8 mensajes, mínimo 3) y cambia *El otro habla* solo, con un aviso. Se reinicia al llegar un desconocido nuevo. |
+| 👀 **Ver lo enviado** | Bajo tus propias burbujas, en pequeño: el texto exacto que recibe la otra persona. |
+| 🔁 **Estado por burbuja** | Puntos animados mientras traduce, botón **Reintentar** si falla toda la cadena y reintento automático al volver la conexión. |
+| 🔌 **Ocho proveedores** | Google (dos endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva y cualquier LLM compatible con OpenAI. Se ordenan, activan y prueban desde las opciones. |
+| 💻 **Motor local** | La Translator API de Chrome mantiene el texto en el navegador. El panel muestra el porcentaje de descarga del paquete de idioma. |
+| ⌨️ **Atajos de teclado** | `Alt+T` traducción, `Alt+Shift+T` envío traducido, `Alt+Shift+O` texto original. |
+| 💾 **Exportar conversación** | **Guardar conversación (.md)** escribe cada mensaje con su traducción y el texto que se envió. |
+| 🌐 **Interfaz localizada** | Inglés y español, siguiendo el idioma del navegador. Añadir otro idioma es un archivo JSON. |
 
 ## Capturas
 

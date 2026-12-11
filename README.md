@@ -26,18 +26,18 @@ TwoStrangers pairs you with a stranger and drops you into a chat with no shared 
 
 ## Features
 
-| | Feature | What it does |
-| :--: | --- | --- |
-| 🌍 | **Translate incoming** | Every bubble from the stranger is replaced by the translation, in place. The original stays in the tooltip and, optionally, above the text. |
-| ✍️ | **Translate outgoing** | Wraps `WebSocket.prototype.send` and sends your message already translated into the peer's language. You still see exactly what you typed. |
-| 🧭 | **Detect the peer's language** | Learns from what they write (70% of the last 8 messages, minimum 3) and switches *They speak* by itself, with a toast. Resets when a new stranger arrives. |
-| 👀 | **Show what was sent** | Under your own bubbles, in small type: the exact text the other person receives. |
-| 🔁 | **Per-bubble state** | Animated dots while translating, a **Retry** button when the whole chain fails, and automatic retry when the connection comes back. |
-| 🔌 | **Eight providers** | Google (two endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva and any OpenAI-compatible LLM. Reorder, enable and test them from the options page. |
-| 💻 | **On-device engine** | Chrome's Translator API keeps the text in the browser. The panel shows the language-pack download percentage. |
-| ⌨️ | **Keyboard shortcuts** | `Alt+T` translation, `Alt+Shift+T` translated sending, `Alt+Shift+O` original text. |
-| 💾 | **Transcript export** | **Save conversation (.md)** writes every message with its translation and the text that was sent. |
-| 🌐 | **Localized UI** | English and Spanish, following the browser language. Adding another locale is one JSON file. |
+| Feature | What it does |
+| --- | --- |
+| 🌍 **Translate incoming** | Every bubble from the stranger is replaced by the translation, in place. The original stays in the tooltip and, optionally, above the text. |
+| ✍️ **Translate outgoing** | Wraps `WebSocket.prototype.send` and sends your message already translated into the peer's language. You still see exactly what you typed. |
+| 🧭 **Detect the peer's language** | Learns from what they write (70% of the last 8 messages, minimum 3) and switches *They speak* by itself, with a toast. Resets when a new stranger arrives. |
+| 👀 **Show what was sent** | Under your own bubbles, in small type: the exact text the other person receives. |
+| 🔁 **Per-bubble state** | Animated dots while translating, a **Retry** button when the whole chain fails, and automatic retry when the connection comes back. |
+| 🔌 **Eight providers** | Google (two endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva and any OpenAI-compatible LLM. Reorder, enable and test them from the options page. |
+| 💻 **On-device engine** | Chrome's Translator API keeps the text in the browser. The panel shows the language-pack download percentage. |
+| ⌨️ **Keyboard shortcuts** | `Alt+T` translation, `Alt+Shift+T` translated sending, `Alt+Shift+O` original text. |
+| 💾 **Transcript export** | **Save conversation (.md)** writes every message with its translation and the text that was sent. |
+| 🌐 **Localized UI** | English and Spanish, following the browser language. Adding another locale is one JSON file. |
 
 ## Screenshots
 
