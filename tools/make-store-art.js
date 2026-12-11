@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'docs', 'store');
 const TEMP = path.join(OUT, '__art.html');
 
-const PAGE = (variant) => `<!doctype html>
+const PAGE = (variant, copy) => `<!doctype html>
 <html>
 <head>
 <meta charset="utf-8" />
@@ -106,7 +106,7 @@ const PAGE = (variant) => `<!doctype html>
     height: ${variant === 'tile' ? '210px' : '400px'};
     border-radius: ${variant === 'tile' ? '12px' : '20px'};
     border: 1px solid var(--line);
-    background: url('01-chat.jpg') left top / 100% 100% no-repeat;
+    background: url('${copy.shot}') left top / 100% 100% no-repeat;
     box-shadow: 0 ${variant === 'tile' ? '10px 24px' : '24px 60px'} rgba(59, 43, 33, 0.22);
     ${variant === 'tile' ? 'display: none;' : ''}
   }
@@ -124,12 +124,10 @@ const PAGE = (variant) => `<!doctype html>
   <div class="wrap">
     <div class="left">
       <div class="brand"><span class="logo">2S</span><span>TwoStrangers Auto-Translate</span></div>
-      <h1>Talk to anyone.<br /><em>Read in your language.</em></h1>
-      <p>Incoming messages translated in place. Yours sent in theirs. The language is detected for you.</p>
+      <h1>${copy.h1}</h1>
+      <p>${copy.p}</p>
       <div class="chips">
-        <span class="chip">8 providers</span>
-        <span class="chip">On-device engine</span>
-        <span class="chip">English · Español</span>
+        ${copy.chips.map((chip) => `<span class="chip">${chip}</span>`).join('\n        ')}
       </div>
     </div>
     <div class="shot"></div>
@@ -138,21 +136,42 @@ const PAGE = (variant) => `<!doctype html>
 </body>
 </html>`;
 
+const COPY = {
+  en: {
+    h1: 'Talk to anyone.<br /><em>Read in your language.</em>',
+    p: 'Incoming messages translated in place. Yours sent in theirs. The language is detected for you.',
+    chips: ['8 providers', 'On-device engine', 'English · Español'],
+    shot: '01-chat.jpg',
+  },
+  es: {
+    h1: 'Habla con cualquiera.<br /><em>Lee en tu idioma.</em>',
+    p: 'Los mensajes que recibes se traducen en el sitio. Los tuyos se envían en su idioma. El idioma se detecta solo.',
+    chips: ['8 proveedores', 'Motor local', 'Inglés · Español'],
+    shot: '01-chat-es.jpg',
+  },
+};
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ headless: true });
 
-  for (const [variant, width, height, name] of [
-    ['tile', 440, 280, 'tile-440x280.jpg'],
-    ['marquee', 1400, 560, 'marquee-1400x560.jpg'],
-  ]) {
-    fs.writeFileSync(TEMP, PAGE(variant));
-    const page = await browser.newPage({ viewport: { width, height } });
-    await page.goto(`file://${TEMP.replace(/\\/g, '/')}`);
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: path.join(OUT, name), type: 'jpeg', quality: 92 });
-    await page.close();
-    console.log('saved', name);
+  const variants = [
+    ['tile', 440, 280, 'tile-440x280'],
+    ['marquee', 1400, 560, 'marquee-1400x560'],
+  ];
+
+  for (const [code, copy] of Object.entries(COPY)) {
+    const suffix = code === 'en' ? '' : `-${code}`;
+    for (const [variant, width, height, base] of variants) {
+      const name = `${base}${suffix}.jpg`;
+      fs.writeFileSync(TEMP, PAGE(variant, copy));
+      const page = await browser.newPage({ viewport: { width, height } });
+      await page.goto(`file://${TEMP.replace(/\\/g, '/')}`);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: path.join(OUT, name), type: 'jpeg', quality: 92 });
+      await page.close();
+      console.log('saved', name);
+    }
   }
 
   fs.rmSync(TEMP, { force: true });

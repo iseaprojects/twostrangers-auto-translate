@@ -79,7 +79,9 @@ available for the localized listing.
 | Asset | File |
 | --- | --- |
 | Small promo tile 440×280 | `docs/store/tile-440x280.jpg` |
+| Small promo tile 440×280 (Spanish) | `docs/store/tile-440x280-es.jpg` |
 | Marquee 1400×560 | `docs/store/marquee-1400x560.jpg` |
+| Marquee 1400×560 (Spanish) | `docs/store/marquee-1400x560-es.jpg` |
 
 Regenerate with `npm run store:shots` and `npm run store:art`.
 

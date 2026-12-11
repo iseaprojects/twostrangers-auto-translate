@@ -68,7 +68,7 @@ const MESSAGES = [
         <a class="brand"><span class="brand__name">TwoStrangers</span></a>
         <span class="online">1,204+ online</span>
       </div></header>
-      <div class="bar"><div class="peer">Connected to a stranger in 🇧🇷 Brazil! Say hi!</div></div>
+      <div class="bar"><div class="peer">Connected to a stranger in Brazil! Say hi!</div></div>
       <main class="chat"><div class="messages" aria-live="polite"></div></main>
       <form class="composer"><div class="composer__inner">
         <button class="btn-next" type="button">Next</button>

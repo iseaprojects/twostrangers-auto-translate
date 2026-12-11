@@ -14,10 +14,11 @@
   },
   "scripts": {
     "icons": "node tools/make-icons.js",
-    "test": "node test/unit-hook.js && node test/unit-providers.mjs && node tools/check-i18n.js",
+    "test": "node test/unit-hook.js && node test/unit-providers.mjs && node tools/check-i18n.js && node tools/check-readme.js",
     "test:unit": "node test/unit-hook.js",
     "test:providers": "node test/unit-providers.mjs",
     "test:i18n": "node tools/check-i18n.js",
+    "test:readme": "node tools/check-readme.js",
     "test:e2e": "node test/e2e.js",
     "shots": "node test/visual.js",
     "states": "node test/states.js",
