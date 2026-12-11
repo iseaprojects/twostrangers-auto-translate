@@ -114,7 +114,7 @@ El soporte de LLM está partido en dos. **LLM API** habla con servicios alojados
 Los modelos no están escritos a mano. **Actualizar** pide al endpoint su propio catálogo `/models` (con la clave guardada) y rellena las sugerencias; el campo sigue siendo texto libre, así que un id que la API todavía no anuncia también se puede escribir. El catálogo se guarda por endpoint en `chrome.storage.local`. Las APIs en la nube necesitan permiso `https://…` y los runtimes locales `http://…`; ambos se piden origen a origen al pulsar **Actualizar** o **Permitir**.
 
 > [!NOTE]
-> OpenCode Go no es un preset a propósito: se vende como plan para agentes de programación y sus términos restringen ese tipo de tráfico. Usa **Endpoint propio** con la URL base que documente tu plan si te aplica.
+> OpenCode Go no es un preset a propósito: se vende como plan para agentes de programación, exige la cabecera `x-opencode-session` y sus términos restringen otro tipo de tráfico. OpenCode Zen (pago por uso) es el preset soportado.
 
 **Probar proveedores** lanza una traducción de muestra contra cada proveedor configurado y muestra resultado y latencia: la forma más rápida de ver qué instancias públicas siguen vivas hoy.
 

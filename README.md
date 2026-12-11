@@ -114,7 +114,7 @@ LLM support is split in two. **LLM API** talks to hosted services — OpenAI, An
 Models are not hardcoded. **Refresh** asks the endpoint for its own `/models` catalogue (with the stored key) and fills the suggestions; the field stays free text, so an id the API does not report yet can still be typed. The catalogue is cached per endpoint in `chrome.storage.local`. Cloud APIs need `https://…` host permission, local runtimes need `http://…`, and both are requested one origin at a time when you press **Refresh** or **Allow**.
 
 > [!NOTE]
-> OpenCode Go is deliberately not a preset: it is sold as a coding-agent plan and its terms restrict that kind of traffic. Use **Custom endpoint** with the base URL your plan documents if it applies to you.
+> OpenCode Go is deliberately not a preset: it is sold as a coding-agent plan, requires an `x-opencode-session` header and its terms restrict other traffic. OpenCode Zen (pay-as-you-go) is the supported preset.
 
 **Test providers** runs one sample translation per configured provider and shows result and latency — the fastest way to see which public instances are alive today.
 
