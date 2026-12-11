@@ -21,6 +21,8 @@
     "test:e2e": "node test/e2e.js",
     "shots": "node test/visual.js",
     "states": "node test/states.js",
+    "store:shots": "node test/store-shots.js",
+    "store:art": "node tools/make-store-art.js",
     "package": "node tools/package.js"
   },
   "devDependencies": {

@@ -132,6 +132,8 @@ npm run test:i18n       # catálogos de idioma vs. cadenas usadas
 npm run test:e2e        # Chromium real con la extensión cargada
 npm run shots           # capturas (TSX_LOCALE=es-ES para español)
 npm run states          # estado de error y recuperación sin conexión
+npm run store:shots     # capturas para la Chrome Web Store (1280x800)
+npm run store:art       # promo 440x280 y marquee 1400x560
 npm run package         # dist/twostrangers-auto-translate-<versión>.zip
 ```
 
@@ -148,6 +150,9 @@ restauración de originales, detección del idioma del otro, anotación del text
 enviado, reintento por burbuja con la cadena agotada, copia de seguridad de
 ajustes, exportación de la conversación, la ruta de los atajos y errores de
 página.
+
+El texto de la ficha de la Chrome Web Store, la justificación de permisos, las
+capturas y el arte promocional están en [STORE.md](STORE.md).
 
 ```
 extension/

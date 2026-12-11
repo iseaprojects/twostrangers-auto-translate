@@ -2,6 +2,7 @@ node_modules/
 dist/
 test/shots/
 test/e2e-chat.png
+docs/store/__art.html
 *.log
 .DS_Store
 Thumbs.db

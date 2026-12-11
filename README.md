@@ -130,6 +130,8 @@ npm run test:i18n       # locale catalogs vs. referenced strings
 npm run test:e2e        # real Chromium with the extension loaded
 npm run shots           # screenshots (TSX_LOCALE=es-ES for Spanish)
 npm run states          # retry state + automatic recovery when offline
+npm run store:shots     # Chrome Web Store screenshots (1280x800)
+npm run store:art       # promo tile 440x280 and marquee 1400x560
 npm run package         # dist/twostrangers-auto-translate-<version>.zip
 ```
 
@@ -145,6 +147,9 @@ for the chat DOM on the real site. The suite covers translation in both
 directions, language switching, restoring originals, peer-language detection,
 sent-text annotations, per-bubble retry through an exhausted provider chain,
 settings backup, transcript export, the command path and page errors.
+
+The Chrome Web Store listing copy, permission justifications, screenshots and
+promo art live in [STORE.md](STORE.md).
 
 ```
 extension/
