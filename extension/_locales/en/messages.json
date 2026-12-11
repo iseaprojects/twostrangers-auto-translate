@@ -1,0 +1,480 @@
+{
+  "extName": {
+    "message": "TwoStrangers Auto-Translate"
+  },
+  "extDesc": {
+    "message": "Translate the chat automatically and, if you want, send your own messages already translated."
+  },
+  "actionTitle": {
+    "message": "TwoStrangers Auto-Translate"
+  },
+  "cmdToggleTranslation": {
+    "message": "Turn translation on or off"
+  },
+  "cmdToggleOutgoing": {
+    "message": "Turn translated sending on or off"
+  },
+  "cmdToggleOriginal": {
+    "message": "Show or hide the original text"
+  },
+
+  "panelTitle": {
+    "message": "Auto-translate"
+  },
+  "panelActive": {
+    "message": "Active"
+  },
+  "panelMyLanguage": {
+    "message": "My language"
+  },
+  "panelIncoming": {
+    "message": "Translate incoming"
+  },
+  "panelOutgoing": {
+    "message": "Send translated"
+  },
+  "panelPeer": {
+    "message": "They speak"
+  },
+  "panelDetect": {
+    "message": "Detect language"
+  },
+  "panelShowSent": {
+    "message": "Show sent text"
+  },
+  "panelEngine": {
+    "message": "Engine"
+  },
+  "panelShowOriginal": {
+    "message": "Show original"
+  },
+  "panelPrepare": {
+    "message": "Prepare language pack"
+  },
+  "panelDownloading": {
+    "message": "Downloading… $1%"
+  },
+  "panelSave": {
+    "message": "Save conversation (.md)"
+  },
+  "panelRetryAll": {
+    "message": "Retry failed"
+  },
+  "panelKeys": {
+    "message": "Alt+T translation · Alt+Shift+T outgoing · Alt+Shift+O original"
+  },
+  "panelClose": {
+    "message": "Close"
+  },
+  "fabTitle": {
+    "message": "Open the auto-translate panel"
+  },
+  "engineLocal": {
+    "message": "Chrome on-device"
+  },
+
+  "statusReady": {
+    "message": "Ready"
+  },
+  "statusOff": {
+    "message": "Off"
+  },
+  "statusOutgoingOnly": {
+    "message": "Outgoing only"
+  },
+  "statusLine": {
+    "message": "$1 · $2 · $3 translated"
+  },
+  "statusDownloading": {
+    "message": "Downloading language pack… $1%"
+  },
+  "statusPreparing": {
+    "message": "Preparing the local engine…"
+  },
+  "statusLocalFailed": {
+    "message": "Local engine unavailable (using Google)."
+  },
+  "hintLocalReady": {
+    "message": "Local engine ready: nothing leaves the browser."
+  },
+  "hintLocalFirst": {
+    "message": "The local engine downloads a language pack the first time. If it fails, Google is used."
+  },
+  "hintDetected": {
+    "message": "Detected peer language: $1."
+  },
+  "hintDetectedOutgoing": {
+    "message": "Your messages will go out in that language."
+  },
+  "hintOutgoing": {
+    "message": "Your messages are sent already translated into their language."
+  },
+  "hintIncomingOnly": {
+    "message": "Only incoming messages are translated."
+  },
+  "translating": {
+    "message": "Translating…"
+  },
+  "retry": {
+    "message": "Retry"
+  },
+  "tooltipProvider": {
+    "message": "Translated with $1"
+  },
+
+  "toastDetected": {
+    "message": "They are writing in $1: you will reply in that language."
+  },
+  "toastEnabledOn": {
+    "message": "Translation on"
+  },
+  "toastEnabledOff": {
+    "message": "Translation off"
+  },
+  "toastOutgoingOn": {
+    "message": "Translated sending on"
+  },
+  "toastOutgoingOff": {
+    "message": "Translated sending off"
+  },
+  "toastOriginalOn": {
+    "message": "Original text shown"
+  },
+  "toastOriginalOff": {
+    "message": "Original text hidden"
+  },
+  "toastSaved": {
+    "message": "Conversation saved as .md"
+  },
+  "toastOnlineOne": {
+    "message": "Connection back: retrying 1 message."
+  },
+  "toastOnlineMany": {
+    "message": "Connection back: retrying $1 messages."
+  },
+  "toastRetryOne": {
+    "message": "Retrying 1 message…"
+  },
+  "toastRetryMany": {
+    "message": "Retrying $1 messages…"
+  },
+
+  "errLocalTimeout": {
+    "message": "The local translation took too long."
+  },
+  "errNoResponse": {
+    "message": "The extension did not respond."
+  },
+  "errTranslate": {
+    "message": "Translation error."
+  },
+  "errLocalEngine": {
+    "message": "Local engine error."
+  },
+  "errBuiltinUnavailable": {
+    "message": "Chrome's Translator API is not available in this browser."
+  },
+  "errBuiltinNoPack": {
+    "message": "Chrome has no $1→$2 language pack."
+  },
+  "errBuiltinDetector": {
+    "message": "Chrome's Language Detector API is not available in this browser."
+  },
+  "errPrepareTimeout": {
+    "message": "Timed out."
+  },
+  "errPrepareFailed": {
+    "message": "The local engine could not be prepared."
+  },
+
+  "transcriptTitle": {
+    "message": "TwoStrangers conversation"
+  },
+  "transcriptSaved": {
+    "message": "Saved on $1 at $2 · translated into $3"
+  },
+  "transcriptMe": {
+    "message": "You"
+  },
+  "transcriptThem": {
+    "message": "Stranger"
+  },
+  "transcriptTranslation": {
+    "message": "Translation"
+  },
+  "transcriptSent": {
+    "message": "Sent as"
+  },
+  "transcriptEmpty": {
+    "message": "No messages."
+  },
+
+  "errNoProviders": {
+    "message": "No active providers. Enable one in the settings."
+  },
+  "errChainDeadline": {
+    "message": "total time exhausted"
+  },
+  "errTranslateFailed": {
+    "message": "Could not translate. $1"
+  },
+  "errNoTarget": {
+    "message": "Missing target language."
+  },
+  "errTimeout": {
+    "message": "timed out"
+  },
+  "errNetwork": {
+    "message": "could not connect"
+  },
+  "errHttp": {
+    "message": "HTTP $1"
+  },
+  "errNotJson": {
+    "message": "response was not JSON"
+  },
+  "errBadJson": {
+    "message": "invalid JSON"
+  },
+  "errEmptyResponse": {
+    "message": "empty response"
+  },
+  "errQuota": {
+    "message": "quota exhausted"
+  },
+  "errNoUrl": {
+    "message": "no URL configured"
+  },
+  "errNoConfig": {
+    "message": "no URL or model configured"
+  },
+  "diagDisabled": {
+    "message": "disabled"
+  },
+  "diagUnconfigured": {
+    "message": "not configured"
+  },
+  "diagSkipped": {
+    "message": "skipped ($1)"
+  },
+  "diagTesting": {
+    "message": "Testing providers…"
+  },
+  "diagNoResponse": {
+    "message": "no response"
+  },
+
+  "optionsTitle": {
+    "message": "Providers · TwoStrangers Auto-Translate"
+  },
+  "optionsHeading": {
+    "message": "Translation providers"
+  },
+  "optionsSubtitle": {
+    "message": "They are tried in order. If one fails, the next one is used without you noticing."
+  },
+  "optionsOrder": {
+    "message": "Order and status"
+  },
+  "optionsConfig": {
+    "message": "Configuration"
+  },
+  "optionsDiagnostics": {
+    "message": "Diagnostics"
+  },
+  "optionsBackup": {
+    "message": "Backup"
+  },
+  "optionsBackupNote": {
+    "message": "Save your settings and keys to a file, or restore them on another machine."
+  },
+  "optionsTest": {
+    "message": "Test providers"
+  },
+  "optionsReset": {
+    "message": "Reset order"
+  },
+  "optionsExport": {
+    "message": "Export settings"
+  },
+  "optionsImport": {
+    "message": "Import settings"
+  },
+  "optionsFooterKeys": {
+    "message": "Keys are stored in Chrome's synced storage."
+  },
+  "optionsFooterVersion": {
+    "message": "TwoStrangers Auto-Translate 1.2"
+  },
+  "optionsChain": {
+    "message": "Active order: $1"
+  },
+  "optionsChainEmpty": {
+    "message": "No active provider: translations will fail."
+  },
+  "optionsNotConfigured": {
+    "message": " — not configured, skipped."
+  },
+  "optionsEnable": {
+    "message": "Enable"
+  },
+  "optionsDisable": {
+    "message": "Disable"
+  },
+  "optionsMoveUp": {
+    "message": "Move up"
+  },
+  "optionsMoveDown": {
+    "message": "Move down"
+  },
+  "optionsExported": {
+    "message": "Settings exported."
+  },
+  "optionsImported": {
+    "message": "Imported $1 settings blocks."
+  },
+  "optionsImportInvalid": {
+    "message": "The file is not valid JSON."
+  },
+  "optionsImportEmpty": {
+    "message": "No recognizable settings in the file."
+  },
+  "optionsPermission": {
+    "message": "Chrome needs permission to call this domain."
+  },
+  "optionsAllow": {
+    "message": "Allow"
+  },
+  "tagPublic": {
+    "message": "Public"
+  },
+  "tagKey": {
+    "message": "API key"
+  },
+  "tagSelfHosted": {
+    "message": "Self-hosted"
+  },
+  "fieldApiKey": {
+    "message": "API key"
+  },
+  "fieldInstance": {
+    "message": "Instance"
+  },
+  "fieldUrl": {
+    "message": "URL"
+  },
+  "fieldEndpoint": {
+    "message": "Endpoint"
+  },
+  "fieldModel": {
+    "message": "Model"
+  },
+  "fieldOptional": {
+    "message": "optional"
+  },
+  "fieldOptionalLocal": {
+    "message": "optional on local"
+  },
+
+  "provider_google_desc": {
+    "message": "Google Translate public endpoint (gtx). Fast, no key."
+  },
+  "provider_googleclients5_desc": {
+    "message": "Google mirror used by Chrome's official translation extension."
+  },
+  "provider_mymemory_desc": {
+    "message": "Public API with a daily quota per IP. Good as a fallback."
+  },
+  "provider_mozhi_desc": {
+    "message": "Free front end (Lingva-style) with public instances. URL configurable."
+  },
+  "provider_deepl_desc": {
+    "message": "High quality for European languages. Free key: 500,000 characters/month."
+  },
+  "provider_libretranslate_desc": {
+    "message": "Free and self-hostable. Accepts your own URL and an optional key."
+  },
+  "provider_lingva_desc": {
+    "message": "Free Google front end. Needs your own instance: public ones are down."
+  },
+  "provider_llm_desc": {
+    "message": "Any chat completions endpoint: Ollama, LM Studio, OpenRouter, OpenAI…"
+  },
+
+  "groupDeeplNote": {
+    "message": "Free key (ends in :fx) or paid. 500,000 characters per month on the free plan."
+  },
+  "groupMozhiNote": {
+    "message": "Free front end. The public instance may rate-limit; change the URL if you use another one."
+  },
+  "groupLibreNote": {
+    "message": "Your self-hosted server URL, or portal.libretranslate.com with its key."
+  },
+  "groupLingvaNote": {
+    "message": "Requires your own instance: public ones are down or behind Cloudflare."
+  },
+  "groupLlmNote": {
+    "message": "Ollama, LM Studio, OpenRouter, OpenAI… any chat completions endpoint."
+  },
+  "groupLlmTitle": {
+    "message": "OpenAI-compatible LLM"
+  },
+
+  "popupMyLanguage": {
+    "message": "My language"
+  },
+  "popupIncoming": {
+    "message": "Translate incoming"
+  },
+  "popupOutgoing": {
+    "message": "Send translated"
+  },
+  "popupPeer": {
+    "message": "They speak"
+  },
+  "popupDetect": {
+    "message": "Detect language"
+  },
+  "popupShowSent": {
+    "message": "Show sent text"
+  },
+  "popupEngine": {
+    "message": "Engine"
+  },
+  "popupShowOriginal": {
+    "message": "Show original"
+  },
+  "popupReady": {
+    "message": "Ready."
+  },
+  "popupToggleTitle": {
+    "message": "Turn on / off"
+  },
+  "popupTest": {
+    "message": "Test translation"
+  },
+  "popupProviders": {
+    "message": "Providers and backups →"
+  },
+  "popupFoot": {
+    "message": "Open twostrangers.pages.dev/chat and you will see the ES button in the bottom-right corner."
+  },
+  "popupTesting": {
+    "message": "Testing…"
+  },
+  "popupOff": {
+    "message": "Translation off."
+  },
+  "popupOnHint": {
+    "message": "On. Reload the chat tab if it was already open."
+  },
+  "popupLocalHint": {
+    "message": "Local engine selected: download the language pack from the page panel."
+  },
+  "popupError": {
+    "message": "Error: $1"
+  },
+  "popupTestResult": {
+    "message": "\"$1\" → \"$2\" ($3→$4)"
+  }
+}

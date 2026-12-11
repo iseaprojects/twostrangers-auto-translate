@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TwoStrangers Auto-Translate</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script src="i18n.js"></script>
+  </head>
+  <body>
+    <header class="head">
+      <span class="logo">2S</span>
+      <div class="titles">
+        <strong>Auto-Translate</strong>
+        <span>twostrangers.pages.dev</span>
+      </div>
+      <label class="switch" data-i18n-title="popupToggleTitle" title="Turn on / off">
+        <input type="checkbox" id="enabled" />
+        <span class="track"></span>
+      </label>
+    </header>
+
+    <div class="row">
+      <span data-i18n="popupMyLanguage">My language</span>
+      <select id="targetLang"></select>
+    </div>
+    <div class="row">
+      <span data-i18n="popupIncoming">Translate incoming</span>
+      <label class="switch"><input type="checkbox" id="translateIncoming" /><span class="track"></span></label>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="row">
+      <span data-i18n="popupOutgoing">Send translated</span>
+      <label class="switch"><input type="checkbox" id="translateOutgoing" /><span class="track"></span></label>
+    </div>
+    <div class="row sub">
+      <span data-i18n="popupPeer">They speak</span>
+      <select id="peerLang"></select>
+    </div>
+    <div class="row sub">
+      <span data-i18n="popupDetect">Detect language</span>
+      <label class="switch"><input type="checkbox" id="autoPeerLang" /><span class="track"></span></label>
+    </div>
+    <div class="row sub">
+      <span data-i18n="popupShowSent">Show sent text</span>
+      <label class="switch"><input type="checkbox" id="showSent" /><span class="track"></span></label>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="row">
+      <span data-i18n="popupEngine">Engine</span>
+      <select id="engine">
+        <option value="google">Google</option>
+        <option value="builtin" data-i18n="engineLocal"></option>
+      </select>
+    </div>
+    <div class="row">
+      <span data-i18n="popupShowOriginal">Show original</span>
+      <label class="switch"><input type="checkbox" id="showOriginal" /><span class="track"></span></label>
+    </div>
+
+    <p class="status" id="status" data-i18n="popupReady">Ready.</p>
+    <button class="test" id="test" type="button" data-i18n="popupTest">Test translation</button>
+    <button class="link" id="options" type="button" data-i18n="popupProviders">Providers and backups →</button>
+
+    <footer class="foot" data-i18n="popupFoot">
+      Open twostrangers.pages.dev/chat and you will see the ES button in the bottom-right corner.
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

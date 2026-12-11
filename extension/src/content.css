@@ -1,0 +1,100 @@
+/*
+ * In-bubble translation styles. Kept deliberately close to the site's own
+ * typography so translated messages do not stand out as foreign elements.
+ */
+
+.msg > .tsx-tr {
+  white-space: pre-wrap;
+}
+
+.msg > .tsx-orig {
+  display: none;
+  white-space: pre-wrap;
+}
+
+/* "Mostrar original" is handled by a class on <html>, toggled from the panel. */
+html.tsx-show-orig .msg > .tsx-orig {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.78em;
+  line-height: 1.35;
+  opacity: 0.5;
+}
+
+.msg.tsx-translated {
+  cursor: help;
+}
+
+/* What the other person actually receives, under your own bubbles. */
+.msg > .tsx-sent {
+  display: block;
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(59, 43, 33, 0.28);
+  font-size: 0.78em;
+  line-height: 1.35;
+  font-weight: 500;
+  opacity: 0.62;
+  white-space: pre-wrap;
+}
+
+/* Per-bubble state: translating dots / retry button. */
+.msg > .tsx-status {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 5px;
+  font-size: 0.72em;
+  line-height: 1.3;
+  color: #7b6a5b;
+}
+
+.msg > .tsx-status i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.3;
+  animation: tsx-pulse 1.1s infinite ease-in-out;
+}
+
+.msg > .tsx-status i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.msg > .tsx-status i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes tsx-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+}
+
+.tsx-retry {
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tsx-retry:hover {
+  background: rgba(59, 43, 33, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg > .tsx-status i {
+    animation: none;
+    opacity: 0.6;
+  }
+}

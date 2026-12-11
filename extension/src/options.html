@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Providers · TwoStrangers Auto-Translate</title>
+    <link rel="stylesheet" href="options.css" />
+    <script src="i18n.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="head">
+        <span class="logo">2S</span>
+        <div class="titles">
+          <h1 data-i18n="optionsHeading">Translation providers</h1>
+          <p data-i18n="optionsSubtitle">
+            They are tried in order. If one fails, the next one is used without you noticing.
+          </p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2 data-i18n="optionsOrder">Order and status</h2>
+        <ul class="providers" id="providers"></ul>
+        <p class="note" id="chain"></p>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="optionsConfig">Configuration</h2>
+        <div class="fields" id="fields"></div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="optionsDiagnostics">Diagnostics</h2>
+        <div class="diag-actions">
+          <button class="btn" type="button" id="diagnose" data-i18n="optionsTest">Test providers</button>
+          <button class="btn btn--ghost" type="button" id="reset" data-i18n="optionsReset">Reset order</button>
+        </div>
+        <ul class="diag" id="diag"></ul>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="optionsBackup">Backup</h2>
+        <p class="note intro" data-i18n="optionsBackupNote">
+          Save your settings and keys to a file, or restore them on another machine.
+        </p>
+        <div class="diag-actions">
+          <button class="btn" type="button" id="export" data-i18n="optionsExport">Export settings</button>
+          <button class="btn btn--ghost" type="button" id="import" data-i18n="optionsImport">Import settings</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden />
+        </div>
+        <p class="note" id="backup-status"></p>
+      </section>
+
+      <footer class="foot">
+        <span data-i18n="optionsFooterKeys">Keys are stored in Chrome's synced storage.</span>
+        <span data-i18n="optionsFooterVersion">TwoStrangers Auto-Translate 1.2</span>
+      </footer>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "twostrangers-auto-translate",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Real-time two-way translation for the TwoStrangers chat, with a configurable provider chain and an on-device engine.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iseaprojects/twostrangers-auto-translate.git"
+  },
+  "homepage": "https://github.com/iseaprojects/twostrangers-auto-translate#readme",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "icons": "node tools/make-icons.js",
+    "test": "node test/unit-hook.js && node test/unit-providers.mjs && node tools/check-i18n.js",
+    "test:unit": "node test/unit-hook.js",
+    "test:providers": "node test/unit-providers.mjs",
+    "test:i18n": "node tools/check-i18n.js",
+    "test:e2e": "node test/e2e.js",
+    "shots": "node test/visual.js",
+    "states": "node test/states.js",
+    "package": "node tools/package.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.0"
+  }
+}

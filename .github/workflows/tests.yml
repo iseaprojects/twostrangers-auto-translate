@@ -1,0 +1,27 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Page hook sandbox
+        run: node test/unit-hook.js
+      - name: Provider adapters
+        run: node test/unit-providers.mjs
+      - name: Locale catalogs
+        run: node tools/check-i18n.js
+      - name: Package the extension
+        run: node tools/package.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unpacked-extension
+          path: dist/*.zip
