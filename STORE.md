@@ -36,8 +36,8 @@ NINE PROVIDERS, ONE CHAIN
 Google (two endpoints), MyMemory, Mozhi, DeepL, LibreTranslate, Lingva, any
 cloud LLM API and any local LLM runtime. Cloud APIs cover OpenAI, Anthropic,
 Google Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras and
-OpenCode Zen; local runtimes cover Ollama, LM Studio, llama.cpp, vLLM, LocalAI
-and Jan. Providers are tried in order until one answers, with request pacing, a
+OpenCode Zen / Go; local runtimes cover Ollama, LM Studio, llama.cpp, vLLM,
+LocalAI and Jan. Providers are tried in order until one answers, with request pacing, a
 cache and an 8-second timeout per provider. A dead service never blocks a
 message. You can reorder, disable and test each provider, and see its latency,
 from the options page.

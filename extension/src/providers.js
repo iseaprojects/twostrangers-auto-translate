@@ -194,6 +194,16 @@ export const LLM_APIS = [
     docs: 'https://opencode.ai/docs/console/models/',
   },
   {
+    id: 'opencode-go',
+    name: 'OpenCode Go',
+    api: 'openai',
+    base: 'https://opencode.ai/inference/go/openai/v1',
+    modelsUrl: 'https://opencode.ai/inference/go/v1/models',
+    needsKey: true,
+    headers: { 'x-opencode-session': '{session}' },
+    docs: 'https://opencode.ai/docs/console/go/',
+  },
+  {
     id: 'custom',
     name: 'Custom endpoint',
     api: 'openai',
@@ -304,7 +314,8 @@ export function llmSettings(config, kind = 'cloud') {
   const protocol = trim(config[`${prefix}Protocol`]) || preset.api;
   const model = trim(config[`${prefix}Model`]).replace(/^models\//, '');
   const key = trim(config[`${prefix}Key`]);
-  return { preset, base, protocol, model, key, kind: local ? 'local' : 'cloud' };
+  const session = trim(config.llmSession) || 'tsx-extension';
+  return { preset, base, protocol, model, key, session, kind: local ? 'local' : 'cloud' };
 }
 
 function llmHeaders(settings, json = false) {
@@ -317,6 +328,11 @@ function llmHeaders(settings, json = false) {
   }
   if (settings.protocol === 'anthropic') {
     headers['anthropic-version'] = LLM_PROTOCOLS.anthropic.version;
+  }
+  // Some gateways need an extra header; presets declare it and `{session}` is
+  // replaced with a stable per-install id (OpenCode Go requires one).
+  for (const [name, value] of Object.entries(settings.preset.headers || {})) {
+    headers[name] = String(value).replace('{session}', settings.session);
   }
   return headers;
 }

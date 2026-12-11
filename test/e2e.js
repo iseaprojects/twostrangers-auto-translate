@@ -415,6 +415,7 @@ async function main() {
   const protocols = await optionsPage.locator('#field-llmProtocol option').count();
   const refreshButtons = await optionsPage.locator('[data-refresh-models]').count();
   const hasOpenCode = await optionsPage.locator('#field-llmApi option[value="opencode"]').count();
+  const hasOpenCodeGo = await optionsPage.locator('#field-llmApi option[value="opencode-go"]').count();
   check(
     'options exposes cloud APIs and local runtimes',
     cloudApis >= 10 && localApis >= 6,
@@ -426,6 +427,7 @@ async function main() {
     `protocols ${protocols} / refresh ${refreshButtons}`
   );
   check('OpenCode Zen is a preset', hasOpenCode === 1, String(hasOpenCode));
+  check('OpenCode Go is a preset', hasOpenCodeGo === 1, String(hasOpenCodeGo));
 
   await optionsPage.selectOption('#field-llmApi', 'anthropic');
   await optionsPage.waitForTimeout(300);

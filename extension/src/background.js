@@ -49,6 +49,32 @@ function cacheSet(key, value) {
 /* --------------------------------------------------------------- config -- */
 
 let configCache = { value: null, at: 0 };
+let sessionId = '';
+
+/*
+ * OpenCode Go requires a stable `x-opencode-session` on every request. One id
+ * per install, generated once and kept in local storage, gives it something
+ * stable without inventing a new conversation for each message.
+ */
+async function ensureSession() {
+  if (sessionId) return sessionId;
+  try {
+    const stored = await chrome.storage.local.get({ llmSession: '' });
+    if (typeof stored.llmSession === 'string' && stored.llmSession) {
+      sessionId = stored.llmSession;
+    } else {
+      const random =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+      sessionId = `tsx-${random}`;
+      await chrome.storage.local.set({ llmSession: sessionId });
+    }
+  } catch {
+    sessionId = sessionId || 'tsx-extension';
+  }
+  return sessionId;
+}
 
 async function getConfig() {
   if (configCache.value && Date.now() - configCache.at < CONFIG_TTL) return configCache.value;
@@ -59,6 +85,7 @@ async function getConfig() {
     stored = {};
   }
   const value = normaliseProviders(stored.providers);
+  value.llmSession = await ensureSession();
   configCache = { value, at: Date.now() };
   return value;
 }

@@ -109,12 +109,12 @@ La traducción pasa por una cadena: se prueba cada proveedor en orden hasta que 
 | LLM API | Clave de API en la nube | API predefinida + modelo (catálogo en vivo) |
 | LLM (local) | Runtime local | Runtime predefinido + modelo, sin clave |
 
-El soporte de LLM está partido en dos. **LLM API** habla con servicios alojados — OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras y OpenCode Zen — mediante tres protocolos: compatible con OpenAI, Anthropic Messages y Gemini. **LLM (local)** cubre Ollama, LM Studio, llama.cpp, vLLM, LocalAI y Jan. Cada entrada acepta además una URL base propia, el protocolo se puede cambiar para pasarelas autoalojadas y la clave es opcional cuando el endpoint no la necesita.
+El soporte de LLM está partido en dos. **LLM API** habla con servicios alojados — OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras, OpenCode Zen y OpenCode Go — mediante tres protocolos: compatible con OpenAI, Anthropic Messages y Gemini. **LLM (local)** cubre Ollama, LM Studio, llama.cpp, vLLM, LocalAI y Jan. Cada entrada acepta además una URL base propia, el protocolo se puede cambiar para pasarelas autoalojadas y la clave es opcional cuando el endpoint no la necesita.
 
 Los modelos no están escritos a mano. **Actualizar** pide al endpoint su propio catálogo `/models` (con la clave guardada) y rellena las sugerencias; el campo sigue siendo texto libre, así que un id que la API todavía no anuncia también se puede escribir. El catálogo se guarda por endpoint en `chrome.storage.local`. Las APIs en la nube necesitan permiso `https://…` y los runtimes locales `http://…`; ambos se piden origen a origen al pulsar **Actualizar** o **Permitir**.
 
 > [!NOTE]
-> OpenCode Go no es un preset a propósito: se vende como plan para agentes de programación, exige la cabecera `x-opencode-session` y sus términos restringen otro tipo de tráfico. OpenCode Zen (pago por uso) es el preset soportado.
+> OpenCode Go es una suscripción para agentes de programación. El preset envía la cabecera `x-opencode-session` que exige y mantiene un id estable por instalación; úsalo según los términos de tu plan.
 
 **Probar proveedores** lanza una traducción de muestra contra cada proveedor configurado y muestra resultado y latencia: la forma más rápida de ver qué instancias públicas siguen vivas hoy.
 

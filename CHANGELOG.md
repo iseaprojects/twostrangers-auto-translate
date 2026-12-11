@@ -8,10 +8,11 @@ LLM release.
   entries. `LLM API` covers hosted services, `LLM (local)` covers runtimes on
   your machine, and each keeps its own preset, model and key.
 - **Multiple API presets** — OpenAI, Anthropic, Google Gemini, DeepSeek,
-  Mistral, Groq, xAI, Together AI, OpenRouter, Cerebras and OpenCode Zen, plus a
-  custom endpoint. Three wire protocols are implemented (OpenAI-compatible,
-  Anthropic Messages, Gemini), and the protocol can be switched for self-hosted
-  gateways.
+  Mistral, Groq, xAI, Together AI, OpenRouter, Cerebras, OpenCode Zen and
+  OpenCode Go, plus a custom endpoint. Three wire protocols are implemented
+  (OpenAI-compatible, Anthropic Messages, Gemini), and the protocol can be
+  switched for self-hosted gateways. The Go preset sends the required
+  `x-opencode-session` header with a stable per-install id.
 - **Local runtimes** — Ollama, LM Studio, llama.cpp, vLLM, LocalAI and Jan, all
   keyless by default.
 - **Live model catalogues** — `Refresh` reads each API's own `/models` endpoint
@@ -25,7 +26,7 @@ LLM release.
 - **Permissions** — `http://*/*` is now available as an optional host
   permission so local runtimes can be called; each origin is still requested on
   demand.
-- **Tests and docs** — 23 provider unit checks, 45 end-to-end checks, updated
+- **Tests and docs** — 24 provider unit checks, 46 end-to-end checks, updated
   README (English and Spanish), store copy and privacy notes.
 
 ## 1.2.0

@@ -109,12 +109,12 @@ Translation runs through a chain: each provider is tried in order until one answ
 | LLM API | Cloud API key | API preset + model (catalogue fetched live) |
 | LLM (local) | Local runtime | Runtime preset + model, no key |
 
-LLM support is split in two. **LLM API** talks to hosted services — OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras and OpenCode Zen — over three wire protocols: OpenAI-compatible, Anthropic Messages and Gemini. **LLM (local)** covers Ollama, LM Studio, llama.cpp, vLLM, LocalAI and Jan. Every entry also accepts a custom base URL, the protocol can be switched for self-hosted gateways, and the API key is optional where the endpoint does not need one.
+LLM support is split in two. **LLM API** talks to hosted services — OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras, OpenCode Zen and OpenCode Go — over three wire protocols: OpenAI-compatible, Anthropic Messages and Gemini. **LLM (local)** covers Ollama, LM Studio, llama.cpp, vLLM, LocalAI and Jan. Every entry also accepts a custom base URL, the protocol can be switched for self-hosted gateways, and the API key is optional where the endpoint does not need one.
 
 Models are not hardcoded. **Refresh** asks the endpoint for its own `/models` catalogue (with the stored key) and fills the suggestions; the field stays free text, so an id the API does not report yet can still be typed. The catalogue is cached per endpoint in `chrome.storage.local`. Cloud APIs need `https://…` host permission, local runtimes need `http://…`, and both are requested one origin at a time when you press **Refresh** or **Allow**.
 
 > [!NOTE]
-> OpenCode Go is deliberately not a preset: it is sold as a coding-agent plan, requires an `x-opencode-session` header and its terms restrict other traffic. OpenCode Zen (pay-as-you-go) is the supported preset.
+> OpenCode Go is a coding-agent subscription. The preset sends the required `x-opencode-session` header and keeps one stable id per install; use it within your plan's terms.
 
 **Test providers** runs one sample translation per configured provider and shows result and latency — the fastest way to see which public instances are alive today.
 

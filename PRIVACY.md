@@ -16,7 +16,7 @@ selected:
 | Mozhi | the instance URL you configure | Only if enabled and configured |
 | DeepL | `api.deepl.com` / `api-free.deepl.com` | Only if you add a key |
 | LibreTranslate / Lingva | the URL you configure | Only if you configure it |
-| Cloud LLM API | the API you pick (OpenAI, Anthropic, Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras, OpenCode Zen or a custom URL) | Only if enabled and configured |
+| Cloud LLM API | the API you pick (OpenAI, Anthropic, Gemini, DeepSeek, Mistral, Groq, xAI, Together, OpenRouter, Cerebras, OpenCode Zen / Go or a custom URL) | Only if enabled and configured |
 | Local LLM runtime | `localhost` (Ollama, LM Studio, llama.cpp, vLLM, LocalAI, Jan) | Only if enabled; text does not leave your machine |
 
 No message text is ever sent to the extension author or to any other service.

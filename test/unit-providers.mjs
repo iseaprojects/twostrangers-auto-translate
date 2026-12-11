@@ -282,6 +282,28 @@ const text = 'hey there';
     assert.equal(request.headers.Authorization, 'Bearer oc_sk_test');
   });
 
+  await checkAsync('OpenCode Go preset adds its required session header', async () => {
+    const config = {
+      ...normaliseProviders(null),
+      llmApi: 'opencode-go',
+      llmKey: 'oc_sk_go',
+      llmModel: 'kimi-k3',
+      llmSession: 'tsx-unit-test',
+    };
+    const { calls, fetchJson } = recorder({ choices: [{ message: { content: 'hola' } }] });
+    await PROVIDERS.llm.run({ ...base, config, text, fetchJson });
+    assert.equal(
+      calls[0].url,
+      'https://opencode.ai/inference/go/openai/v1/chat/completions'
+    );
+    assert.equal(calls[0].options.headers['x-opencode-session'], 'tsx-unit-test');
+    assert.equal(calls[0].options.headers.Authorization, 'Bearer oc_sk_go');
+
+    const request = llmModelsRequest(config, 'cloud');
+    assert.equal(request.url, 'https://opencode.ai/inference/go/v1/models');
+    assert.equal(request.headers['x-opencode-session'], 'tsx-unit-test');
+  });
+
   await checkAsync('llm model requests follow the selected protocol', async () => {
     const anthropic = llmModelsRequest(
       { ...normaliseProviders(null), llmApi: 'anthropic', llmKey: 'k' },
